@@ -21,7 +21,8 @@ Claude Code가 세션을 시작할 때 자동으로 읽는 파일이다. 이전 
   - 서버 첫 설정: `bash scripts/server_setup.sh [--download] [--claude]` → 유지 폴더에 `env.sh`, `venv`, `server_check.txt`.
   - 접속할 때마다 `source <유지 폴더>/env.sh`.
   - 도커라서 overlay 영역의 파일은 컨테이너를 다시 만들면 사라질 수 있다. 모델·결과·venv는 유지 폴더에 둔다.
-- 일정: 1주차 11/21~27, 2주차 11/28~12/4, 3주차 12/5~12/8(발표). README "일정" 절 참고.
+- 일정: 1주차 11/21~27, 2주차 11/28~12/4(대화 생성·검사, 본 SFT, 평가 준비, ⑧ 실험),
+  3주차 12/5~12/8(DPO, 5개 모델 평가, 결과 표·데모, 발표).
 
 ## 서버에서 다음 할 일 (순서대로)
 1. `server_setup.sh` 결과(`server_check.txt`) 확인: GPU 이름·VRAM, bf16, 인터넷 막힘 여부.
