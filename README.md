@@ -132,13 +132,7 @@ python scripts/push_adapter.py --adapter <dpo>/adapter --repo_id <계정>/<이�
   정확성 × 눈높이 그래프, 교정 실패 유형, Base 대 SLM 대화 비교.
 - 데모: 청중이 아이 역할을 하고 학년군을 바꿀 수 있다. Hugging Face 업로드는 기본이 비공개다.
 
-## A와 주고받기
 
-| 순서 | A → B | B → A |
-|---|---|---|
-| 1 | 샘플 50개 / 시범 100개 | `tutor/metrics.py` + `scripts/apply_filters.py` + 기준값 제안(`base_report.md`) |
-| 2 | 전체 dialogues.jsonl | AI 심사 프롬프트(`tutor/prompts.py`의 RUBRIC, judge_* 함수) |
-| 3 | dpo.jsonl | `export_sft_responses.py` 결과(sft_lowest_pairs.jsonl) |
 
 **A의 파일을 받으면 제일 먼저** 데이터 검사를 돌린다. 형식, 필터 재계산(A 값과 비교), train/test 누수,
 다양성, 성취기준별 개수를 보고 ✅/⚠️/❌와 결론을 `<파일>.check.md`로 만든다.
