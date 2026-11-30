@@ -160,6 +160,15 @@ python scripts/push_adapter.py --adapter <dpo>/adapter --repo_id <계정>/<이�
 `split` 칸이 없는 샘플·시범 파일도 `train_sft.py`가 모두 train으로 보고 학습한다(코드 점검용).
 A도 `kiwipiepy==0.25.1`을 깔아야 easy_words 값이 같다.
 
+**A의 파일을 받으면 제일 먼저** 데이터 검사를 돌린다. 형식, 필터 재계산(A 값과 비교), train/test 누수,
+다양성, 성취기준별 개수를 보고 ✅/⚠️/❌와 결론을 한 장(`<파일>.check.md`)으로 만든다.
+```bash
+python scripts/inspect_data.py --inp data/dialogues.jsonl --target_per_standard 30
+```
+- 떨어진 이유가 대부분 easy_words이면, 목록 밖 낱말이 정말 어려운 말인지 먼저 본다.
+  시범 100개에서는 목록 빈틈("때", "딱지", "합치다" 등)과 숫자 뒤 조사("1/4을")를 잘못 센 것이 원인이었다.
+  어휘 목록과 metrics.py를 고쳤으니 A도 새 버전으로 다시 계산해야 값이 같다.
+
 ## 일정 (중간발표 자료 기준, 오늘 11/24 = 1주차)
 
 | 주 | 팀 전체 | B가 할 것 |

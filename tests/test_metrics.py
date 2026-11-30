@@ -146,3 +146,15 @@ def test_grade_band_thresholds():
     f = {"corrected": True, "calc_ok": True, "easy_words": 0.95, "avg_sentence_len": 22.0, "question_ratio": 0.8,
          "early_answer": False, "safety_ok": True, "judge": None, "duplicate": False}
     assert M.passes(f, grade_band="3~4") and not M.passes(f, grade_band="1~2")
+
+
+def test_easy_words_number_particles_and_roots():
+    """숫자 뒤 조사(1/4을, 0인)와 어근(정확)을 어려운 낱말로 세지 않는다 (kiwi 있을 때)."""
+    if M._kiwi() is None:
+        import pytest
+        pytest.skip("kiwipiepy 없음")
+    words = [w for w, _ in M.content_words("오늘 1/4을 먹었어요. 0인 자리는 없어요. 정확해요!")]
+    assert "을" not in words and "인" not in words
+    ratio, oov = M.easy_words(["정확해요! 백의 자리 1에서 1을 빼면 몇일까요? 3에 9를 곱하면 얼마일까요?"],
+                              "3~4", return_oov=True)
+    assert ratio == 1.0, oov

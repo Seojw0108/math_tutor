@@ -126,6 +126,8 @@ def _warn_no_kiwi():
 
 
 CONTENT_TAGS = {"NNG", "NNP", "VV", "VA", "MAG", "XR"}
+# kiwi 가 숫자·분수 바로 뒤 조사를 명사로 자르는 경우 ("1/4을", "0인" -> 을/NNG, 인/NNG). 낱말로 세지 않는다.
+_PARTICLE_AFTER_NUM = {"은", "는", "이", "가", "을", "를", "인", "의", "과", "와", "도", "만", "로", "에", "랑"}
 
 # kiwi 가 없을 때 쓰는 조사·어미 목록 (긴 것부터 뗀다)
 _SUFFIXES = sorted(set("""
@@ -141,9 +143,13 @@ def content_words(text: str) -> list[tuple[str, str]]:
     kiwi = _kiwi()
     out: list[tuple[str, str]] = []
     if kiwi is not None:
+        prev = ""
         for tok in kiwi.tokenize(text):
             tag = tok.tag.split("-")[0]
+            after_num, prev = prev in ("SN", "W_SERIAL", "SW", "SO", "SP"), tok.tag
             if tag not in CONTENT_TAGS:
+                continue
+            if after_num and tag == "NNG" and tok.form in _PARTICLE_AFTER_NUM:
                 continue
             form = tok.form + "다" if tag in ("VV", "VA") else tok.form
             out.append((form, tag))
@@ -169,6 +175,8 @@ def word_is_easy(word: str, grade_band: str | None, basic: frozenset[str], terms
     if t is not None:
         return t <= g
     if word.endswith("다") and word[:-1] + "하다" in basic:
+        return True
+    if word + "하다" in basic:  # 어근(XR): 정확 -> 정확하다, 훌륭 -> 훌륭하다
         return True
     # 규칙 기반 대체일 때: 목록 낱말로 시작하면 쉬운 말로 친다 (2글자 이상만)
     return any(len(b) >= 2 and word.startswith(b) for b in basic) if len(word) >= 3 else False

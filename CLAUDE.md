@@ -34,6 +34,14 @@ Claude Code가 세션을 시작할 때 자동으로 읽는 파일이다. 이전 
 6. 결과를 커밋한다. `runs/*/ckpt/`, `runs/*/adapter/`, `models/`, `data/`는 git 제외다.
 
 ## A의 파일이 오면 결정 순서
+0. `python scripts/inspect_data.py --inp <파일> --target_per_standard 30` 로 한 장 판단(`<파일>.check.md`).
+   - 시범 100개(`data/dialogues_pilot100.jsonl`, 2026-11-30) 결과: 학습에 써도 됨. 누수 없음.
+     떨어진 17개는 어휘 목록 빈틈·숫자 뒤 조사 오분석 탓이라 metrics.py·basic_words.txt·math_terms.tsv를 고쳤고,
+     고친 뒤 100/100 통과. ⚠️ 수업 모양이 거의 같음(턴 9~11), 아이 말 단조로움, 실패 수업 0건, 심사 점수 없음.
+   - 이 수정 때문에 A의 easy_words 값과 B 값이 다르다. A도 새 metrics.py로 다시 계산해야 한다.
+   - 팀 결정(2026-11-29): **범위는 수와 연산 42개 성취기준만**(기준당 45개 생성, 통과 30개 이상 목표, 약 1,890개).
+     전체 zip에 train/test 겹침이 있다고 함 → inspect_data.py로 확인 후 다시 나누기. AI 심사(`apply_filters.py --judge`)는
+     B가 돌린다. 심사 모델은 생성 모델(Opus 5.5)과 다른 계열(GPT/Gemini 또는 학교 GPU 오픈 모델)로.
 1. 샘플 50개 / 시범 100개 → `apply_filters.py` 로 filters 채우고 `.stats.json` 확인
    (어느 필터에서 많이 떨어지는지, 목록 밖 낱말 상위 → `vocab_tools.py`로 어휘 목록 보강).
 2. 기준값을 A와 확정(너무 많이 떨어지면 기준 완화 vs 데이터 프롬프트 수정 중 결정).
