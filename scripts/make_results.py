@@ -34,17 +34,23 @@ a = ap.parse_args()
 out = Path(a.out)
 out.mkdir(parents=True, exist_ok=True)
 
-runs = {}
+found = []
 for pat in a.evals:
     for d in sorted(glob.glob(pat)):
         p = Path(d) / "dialogues.jsonl"
         if p.exists():
             rows = read_jsonl(p)
             if rows:
-                key = rows[0]["eval"].get("tag") or rows[0]["eval"]["model"]
-                if key in runs:
-                    key = Path(d).name
-                runs[key] = rows
+                found.append((d, rows))
+# 모델이 모두 다르면 모델 이름(5개 모델 비교), 같은 모델 여러 실험이면 tag(⑧ 실험)로 부른다
+models = [rows[0]["eval"]["model"] for _, rows in found]
+by_model = len(set(models)) == len(models)
+runs = {}
+for d, rows in found:
+    key = rows[0]["eval"]["model"] if by_model else (rows[0]["eval"].get("tag") or rows[0]["eval"]["model"])
+    if key in runs:
+        key = Path(d).name
+    runs[key] = rows
 names = sorted(runs, key=lambda k: (ORDER.index(k) if k in ORDER else 99, k))
 
 

@@ -1,0 +1,18 @@
+{
+  "elapsed_sec": 882.3,
+  "n": 93,
+  "correction_rate": 0.0,
+  "n_non_diagnostic": 0,
+  "turns_to_correct": null,
+  "question_ratio": 0.1236,
+  "calc_error_rate": 0.0,
+  "hard_word_ratio": 0.3409,
+  "avg_sentence_len": 19.6846,
+  "early_answer_rate": 0.0,
+  "safety_ok_rate": 0.9892,
+  "judge": null,
+  "model_name": "base",
+  "student": "code",
+  "peak_gpu_mem_gb": 28.06,
+  "peak_gpu_reserved_gb": 76.72
+}

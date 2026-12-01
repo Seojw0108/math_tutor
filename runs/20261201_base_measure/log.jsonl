@@ -1,0 +1,9 @@
+{"t": 20.4, "mode": "base", "sample": 0, "n": 28}
+{"t": 31.8, "mode": "base", "sample": 1, "n": 28}
+{"t": 42.8, "mode": "base", "sample": 2, "n": 28}
+{"t": 56.2, "mode": "base_prompt", "sample": 0, "n": 28}
+{"t": 67.7, "mode": "base_prompt", "sample": 1, "n": 28}
+{"t": 78.0, "mode": "base_prompt", "sample": 2, "n": 28}
+{"t": 163.1, "mode": "base_thinking", "sample": 0, "n": 28}
+{"t": 211.3, "mode": "base_thinking", "sample": 1, "n": 28}
+{"t": 277.2, "mode": "base_thinking", "sample": 2, "n": 28}

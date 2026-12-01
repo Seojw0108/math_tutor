@@ -5,7 +5,9 @@
 모델을 처음부터 만들지 않는다. 공개된 Qwen3-4B는 그대로 두고 LoRA(전체의 1% 미만)만 학습한다.
 
 - 범위: **수와 연산 42개 성취기준** (팀 결정 2026-11-29).
-- 상태: 모든 스크립트를 CPU에서 작은 무작위 모델로 끝까지 돌려 봤다. 진짜 Qwen3-4B 결과는 아직 없다.
+- 상태(2026-12-01): 학교 GPU 서버에서 A의 v5 심사 데이터(`JUDGE.zip`)로 ① ~ ⑨를 한 바퀴 돌렸다.
+  **결과 보고서: [`results/report.ipynb`](results/report.ipynb)** (교정 성공률 Base+프롬프트 38.7% → SFT 71.0% / SFT+DPO 65.6%).
+  실행 기록과 바꾼 것은 아래 [서버 실행 기록](#서버-실행-기록-2026-12-01) 참고.
 
 ## 폴더
 
@@ -141,11 +143,15 @@ python scripts/inspect_data.py --inp data/dialogues.jsonl --target_per_standard 
 ```
 A와 B 모두 같은 `metrics.py`·어휘 목록과 `kiwipiepy==0.25.1`을 써야 easy_words 값이 같다.
 
-## 규모와 시간 어림 (첫 실행의 summary.json으로 실제 값으로 바꾼다)
-- 대화 1건은 약 600~1,000토큰이다. 통과 대화 약 1,300~1,900개면 한 epoch에 약 1~2백만 토큰, 유효 배치 16이면 약 80~120스텝이다.
-- SFT LoRA(bf16, grad checkpointing) epoch당: A100 80GB 약 5~15분, 24GB급(A10/L4) 약 20~40분.
-- DPO는 쌍마다 chosen/rejected + 기준 모델을 계산하므로 같은 토큰 수의 SFT보다 2~3배 걸린다.
-- 평가는 300수업 × 12턴 × 모델 5개. 느리면 `merge_adapters.py`로 병합한 뒤 `--engine vllm`을 쓴다.
+## 규모와 시간 (2026-12-01 실측, NVIDIA RTX PRO 6000 Blackwell 96GB 1장, HF generate)
+- 데이터: 대화 1건 평균 695토큰(최대 1,094). SFT 1,235건(+검증 38건) × 2 epoch = 156스텝.
+- SFT LoRA(bf16, grad checkpointing, 유효 배치 16): **8.1분, GPU 메모리 12.1GB**. Raw 1,467건 9.5분, 25%(309건) 2.0분.
+- DPO(3,309쌍, 1 epoch, 207스텝): **17.6분, 13.3GB**. 같은 토큰 수 SFT의 약 2배.
+- ② Base 측정(28장면 × 3샘플 × 3모드): 4.6분.
+- 코드 학생 평가 93수업(최대 12턴): SFT·SFT+DPO 2~3.5분, Base·Base+프롬프트 약 10~15분(응답이 길다),
+  **Base+thinking은 턴당 약 4.7분**(생각 최대 2,048토큰)이라 1시간 가까이 걸린다.
+- 한 턴 평가 744장면: SFT 약 4분. Base+thinking 약 40분.
+- 4B는 GPU 1장에 여러 작업을 같이 올려도 된다(학습 ~16GB, 평가 ~10~25GB). 더 빠르게 하려면 vLLM(미설치)을 쓴다.
 
 ## 원리 설명 (팀원 누구든 설명할 수 있게)
 - **LoRA**: 원래 가중치 W는 얼리고, 옆에 작은 행렬 두 개(A: d×r, B: r×d, r=16)를 붙여 W + BA로 쓴다. 학습하는 것은 A·B뿐이다.
@@ -156,7 +162,39 @@ A와 B 모두 같은 `metrics.py`·어휘 목록과 `kiwipiepy==0.25.1`을 써�
 - **평가**: 핵심은 "수업 뒤 아이가 새 문제를 맞혔나"(교정 성공률)다. 아이 역할은 오개념대로 틀리는 코드 학생이고,
   선생님이 핵심을 짚어야만 생각을 바꾼다. 같은 설정·같은 시드로 Base와 우리 모델을 비교한다.
 
-## 아직 확인 못 한 것 (GPU에서 처음 돌릴 때)
-- 진짜 Qwen3-4B에서의 메모리·속도 (`check_env.py`, 첫 SFT의 summary.json).
-- `--engine vllm`, `bitsandbytes`(QLoRA), `gradio` 웹 데모 (데모는 `--cli`만 확인).
-- AI 심사·AI 학생의 실제 API 호출 (가짜 응답 `JUDGE_PROVIDER=dummy`로만 점검).
+## 서버 실행 기록 (2026-12-01)
+
+한 일 (모든 결과는 `runs/20261201_*` 에 config·log·summary 가 있고, 표·그래프는 `results/report.ipynb`):
+1. 환경: `server_setup.sh --download --persist /workspace` (venv·Qwen3-4B·env.sh). 테스트 16개 통과, `check_masking.py` OK.
+2. 데이터: `JUDGE.zip`의 `dialogues_v5_judged.jsonl`(1,890건) → `data/dialogues.jsonl`. `inspect_data.py` 결과 누수 없음.
+   filters 는 B의 `metrics.py`로 다시 계산했고(심사 기준 judge ≥ 3.5) A의 원래 값은 `filters_A` 칸에 남겼다.
+   train 통과 1,273건(A 값으로는 1,458건), test 378건.
+3. ② Base 측정 → `runs/20261201_base_measure/base_report.md`. Base+프롬프트도 아이가 틀린 직후 바로 정답 59.5%.
+4. ⑥ SFT 본 학습(초기값 그대로) → `runs/20261201_sft`.
+5. DPO 쌍: `python -m tutor_data.dpo` 가 확정 오개념 8개만 알아서 멈췄다 → **범용 규칙 추가**(나머지 76개는
+   problem·post_check·steps 칸으로 rejected 생성), **test 대화는 쓰지 않게** 막음(원래 코드는 test 까지 써서 누수) → 3,411쌍.
+6. ⑦ DPO(β 0.1, lr 5e-6) → `runs/20261201_dpo`. margin 이 바로 커져서(정확도 1.0) lr 5e-5 비교 실행은 중간에 멈췄다.
+7. ⑤ 평가를 **두 경우**로 나눴다(A의 코드 학생이 오개념 8개만 재현하기 때문, 사용자 결정):
+   - 경우 1: 코드 학생 수업 전체. 8개 오개념의 test 31건 × 3 = 93회 (`data/dialogues_code8.jsonl`, `--tag code8`).
+   - 경우 2: `scripts/turn_eval.py`(새로 만듦) — 84개 오개념 test 378건을 아이 반응 직후에서 잘라 744장면, 다음 선생님 말 한 턴.
+     데이터 속 원래 선생님 말(reference)을 목표치로 함께 잰다.
+8. 계산 실력 유지(`math_retention.py`): 채점 버그 2개를 고치고(모든 문제에 '몫…나머지' 안내, 식을 다시 쓰면 첫 숫자를 답으로 읽음)
+   **후보 답 확률 비교(probe_acc)** 와 답한 비율을 추가했다. SFT 모델은 프롬프트 없이도 답 대신 되묻기 때문이다.
+9. ⑧ 실험: Raw / 데이터 25% / 50% (`/workspace/exp.sh`, 100%=Filtered=본 SFT 재사용).
+10. ④ AI 심사: API 키가 없어 정식 심사 대신 `scripts/blind_judge_pack.py`로 블라인드 표본 32건을 Claude 에이전트가 채점(견적).
+11. ⑨ 보고서: `scripts/make_report_notebook.py` → `results/report.ipynb`. `make_results.py`는 같은 tag 여러 모델일 때
+    이름이 겹치던 것을 고쳤다(모델이 모두 다르면 모델 이름으로).
+
+결과 요약은 `results/report_summary.md`(노트북 맨 위와 같음).
+
+학습한 어댑터와 원본 모델은 서버 `/workspace/trained_models/`(공용 공간이라 나머지는 지움)에 있다:
+`Qwen3-4B/`, `sft/adapter`, `dpo/adapter`, `exp_raw/`, `exp_frac025/`, `exp_frac05/` (+ 각 summary.json·config.yaml).
+다시 쓰려면 레포를 clone 하고 `models/Qwen3-4B` 와 `runs/20261201_sft/adapter` 등을 그 위치로 연결(symlink)하면 된다.
+
+## 아직 못 한 것
+- 정식 AI 심사·AI 학생(경우 2를 수업 전체로): 다른 계열 LLM API 키 또는 학교 GPU 오픈 모델 서버가 필요하다.
+- 사람 50건 채점 일치도(`judge_agreement.py`), 사람 학생 20회.
+- SFT하위 DPO 쌍(`export_sft_responses.py`): 응답 고르기에 실제 AI 심사가 필요하다. 규칙 쌍만으로는 DPO 가 너무 쉽다.
+- A의 코드 학생을 84개 오개념으로 넓히기(A 담당). 지금 경우 1은 8개 오개념뿐이다.
+- 계산 실력 손상 줄이기: SFT 데이터에 일반 계산 문답 섞기, LoRA rank/lr 낮추기, epoch 1 비교.
+- `--engine vllm`, QLoRA(bitsandbytes), gradio 데모, Hugging Face 업로드.

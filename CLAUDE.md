@@ -14,25 +14,28 @@ Claude Code가 세션을 시작할 때 자동으로 읽는 파일이다. 이전 
 - 답은 **한국어**로, 쉬운 말로 한다. 커밋·푸시는 사용자가 요청할 때만 한다.
 - 저장소: https://github.com/Seojw0108/math_tutor (main)
 
-## 지금 상황 (2026-11-26)
-- 첫 버전(커밋 274639b) 푸시 완료. CPU에서 작은 가짜 Qwen3로 전체 흐름을 점검했다
-  (base_measure → SFT → DPO → run_eval → make_results, 테스트 14개 통과).
-- A의 데이터를 기다리지 않고 **학교 GPU 서버(도커 컨테이너, 리눅스)** 에서 먼저 ①②를 돌리기로 했다.
-  - 서버 첫 설정: `bash scripts/server_setup.sh [--download] [--claude]` → 유지 폴더에 `env.sh`, `venv`, `server_check.txt`.
-  - 접속할 때마다 `source <유지 폴더>/env.sh`.
-  - 도커라서 overlay 영역의 파일은 컨테이너를 다시 만들면 사라질 수 있다. 모델·결과·venv는 유지 폴더에 둔다.
-- 일정: 1주차 11/21~27, 2주차 11/28~12/4(대화 생성·검사, 본 SFT, 평가 준비, ⑧ 실험),
-  3주차 12/5~12/8(DPO, 5개 모델 평가, 결과 표·데모, 발표).
+## 지금 상황 (2026-12-01)
+- 학교 GPU 서버(도커, RTX PRO 6000 96GB × 4 중 3장 사용)에서 A의 v5 심사 데이터(`JUDGE.zip`, 1,890건, 오개념 84개)로
+  ① ~ ⑨를 한 바퀴 돌렸다. **결과는 `results/report.ipynb`**, 실행 기록·바꾼 것은 README "서버 실행 기록 (2026-12-01)".
+  - 교정 성공률(코드 학생 93회): Base 0% / Base+프롬프트 38.7% / SFT 71.0% / SFT+DPO 65.6% (SFT↔DPO 차이 유의하지 않음).
+  - 한 턴 평가(84개 오개념 744장면) 바로 정답: SFT 4.7% → SFT+DPO 2.7% (목표치 2.4%).
+  - ⚠️ 계산 실력 손상(확률 비교 92.5% → 80.5% → 77.0%), 틀릴 때 아이 오개념 오답 쪽으로 기움.
+  - ⑧ Raw 73.1% ≈ Filtered 71.0%, 데이터 25%는 28.0%.
+  - ⚠️ 블라인드 심사(견적): 원래 수업 3.85 / Base+프롬프트 1.63 / SFT 2.75 / SFT+DPO 2.83. **SFT 수업 8개 중 7개에 수학 내용 오류**
+    (calc_ok 는 `a○b=c` 식만 봐서 못 잡음) → 가장 큰 약점. 내용 정확성 지표·데이터 보강이 다음 과제.
+- 사용자 결정(2026-12-01): JUDGE 데이터(최신)를 tutor_data보다 우선. 코드 학생이 8개 오개념만 되므로 평가를 두 경우로 나눔
+  (경우 1 코드 학생 수업 전체 code8, 경우 2 `turn_eval.py` 한 턴). AI 심사는 API 없이 세션(에이전트) 블라인드 견적으로.
+- **서버 `/workspace`는 공용이라 작업 뒤 비웠다.** 남긴 것: `/workspace/trained_models/`(Qwen3-4B, sft·dpo·exp_* 어댑터).
+  다시 시작하면 `server_setup.sh`부터 다시 하고(venv·env.sh 없음), 어댑터는 그 폴더에서 연결한다. GitHub·Claude 로그아웃함.
+- 일정: 3주차 12/5~12/8(발표). 남은 것은 README "아직 못 한 것".
 
-## 서버에서 다음 할 일 (순서대로)
-1. `server_setup.sh` 결과(`server_check.txt`) 확인: GPU 이름·VRAM, bf16, 인터넷 막힘 여부.
-2. ① `check_masking.py --model models/Qwen3-4B`, `pytest -q`, `check_env.py` 판정 확인.
-3. ② `base_measure.py --n_samples 3` → `base_report.py`. 처음 진짜 4B를 돌리는 것이므로
-   메모리·속도(문장 생성 시간)를 기록하고 README "규모와 시간 어림"을 실제 값으로 고친다.
-4. `base_report.md`의 기준값 제안을 A와 맞춰 `tutor/metrics.py`의 `THRESHOLDS`·`THRESHOLDS_BY_BAND`에 넣는다.
-5. 데이터 없이도 할 수 있는 확인: SFT 메모리 시험(가짜/소량 데이터로 `train_sft.py` 몇 스텝),
-   `--engine vllm`, QLoRA(bitsandbytes), gradio 데모. 모두 아직 실행해 본 적 없다.
-6. 결과를 커밋한다. `runs/*/ckpt/`, `runs/*/adapter/`, `models/`, `data/`는 git 제외다.
+## 다음 할 일 (순서대로)
+1. 수업 속 수학 내용 오류 줄이기: 내용 검사 지표(LLM 판정 또는 규칙) 추가, 오류 수업 걸러 재학습.
+   결과를 A와 공유: 코드 학생을 84개 오개념으로 넓히기, SFT 학습 데이터에 일반 계산 문답 섞기(계산 실력 손상 대응) 논의.
+2. 다른 계열 LLM(API 키 또는 학교 GPU 오픈 모델 서버)을 정하면: 정식 AI 심사(`--judge`), AI 학생 평가, SFT하위 DPO 쌍.
+3. DPO 다시: 규칙 쌍이 너무 쉬움(손실 0.01↓). SFT하위 쌍을 섞고 β·lr 비교.
+4. 사람 50건 채점 일치도, 사람 학생 20회, gradio 데모, HF 업로드.
+5. `base_report.md` 기준값 제안은 아직 `THRESHOLDS`에 안 넣었다(지금 값: 1~2 20자·92%, 3~4 25자·90%, 5~6 30자·88%).
 
 ## A의 파일이 오면 결정 순서
 0. `python scripts/inspect_data.py --inp <파일> --target_per_standard 30` 로 한 장 판단(`<파일>.check.md`).
@@ -79,3 +82,8 @@ Claude Code가 세션을 시작할 때 자동으로 읽는 파일이다. 이전 
 - `RuleStudent`는 A의 코드 학생 대신 쓰는 흉내다. 발표용 평가는 A의 모듈(`--student_module tutor_data.student:CodeStudent`)로 한다.
 - 성취기준은 코드가 121개(고시 원문), 중간발표 자료는 125개(출판사본). 발표에서 하나로 맞춰야 한다.
 - 실험 결과는 `eval.tag`로 구분한다(`run_eval.py --tag`). 같은 모드 여러 실험이 섞이지 않게.
+- **DPO 쌍은 train 대화에서만** 만든다(`tutor_data/dpo.py`, 2026-12-01). 규칙이 없는 오개념은 `make_rejected_generic`이
+  problem·post_check·steps 칸으로 rejected 를 만든다. 원래 A 코드는 test 대화도 써서 평가 설정이 새었다.
+- **계산 실력 유지는 생성 정답률만 보면 안 된다.** SFT 모델은 프롬프트가 없어도 답 대신 되묻는다. `math_retention.py`의
+  `probe_acc`(정답·오개념 오답·근처 값 중 확률이 가장 높은 것이 정답인 비율)를 함께 본다.
+- 코드 학생 평가의 93회는 같은 순서·같은 학생 성격·같은 시드라 모델끼리 **순번으로 짝지어 비교**할 수 있다(보고서의 부호 검정).

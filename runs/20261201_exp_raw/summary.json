@@ -1,0 +1,26 @@
+{
+  "elapsed_sec": 577.1,
+  "method": "LoRA(bf16)",
+  "learning_rate": 0.0002,
+  "batch": 16,
+  "per_device_batch": 2,
+  "grad_accum": 8,
+  "epochs": 2,
+  "optimizer": "adamw_torch_fused",
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "trainable_params": 33030144,
+  "total_params": 4055498240,
+  "trainable_pct": 0.8145,
+  "train_sec": 569.9,
+  "train_loss": 0.7635,
+  "eval_loss": 0.6166490912437439,
+  "n_train": 1467,
+  "data_mode": "raw",
+  "fraction": 1.0,
+  "why": {
+    "⑧ 필터 효과(Raw)": "passed 무시한 train 전체 1512건. 나머지 설정은 본 SFT와 같음."
+  },
+  "peak_gpu_mem_gb": 12.12,
+  "peak_gpu_reserved_gb": 49.34
+}

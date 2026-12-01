@@ -1,0 +1,33 @@
+{
+  "elapsed_sec": 1063.7,
+  "method": "DPO + LoRA(bf16)",
+  "beta": 0.1,
+  "learning_rate": 5e-06,
+  "batch": 16,
+  "epochs": 1,
+  "optimizer": "adamw_torch_fused",
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "trainable_params": 33030144,
+  "total_params": 4055498240,
+  "trainable_pct": 0.8145,
+  "train_sec": 1055.7,
+  "train_loss": 0.1621,
+  "final_reward_stats": {
+    "rewards/chosen": -0.20885529038496314,
+    "rewards/rejected": -5.684505182504654,
+    "rewards/accuracies": 1.0,
+    "rewards/margins": 5.475649881362915,
+    "logps/chosen": -31.221624076366425,
+    "logps/rejected": -159.40584297180175,
+    "eval_rewards/chosen": -0.2828025700999241,
+    "eval_rewards/rejected": -5.852141291487451,
+    "eval_rewards/accuracies": 1.0,
+    "eval_rewards/margins": 5.569338784498327
+  },
+  "sft_adapter": "runs/20261201_sft/adapter",
+  "n_pairs": 3309,
+  "why": "규칙 쌍 3411개(train만, 84개 오개념 범용 규칙 포함). 초기값 lr 5e-6.",
+  "peak_gpu_mem_gb": 13.3,
+  "peak_gpu_reserved_gb": 34.6
+}

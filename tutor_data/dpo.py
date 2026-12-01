@@ -85,7 +85,88 @@ def _expr(op, ops) -> str:
     return expr(op, ops)
 
 
-def make_rejected(rtype: str, d: dict, prompt: list[dict], cut_after: str, rng: random.Random) -> str:
+# ---------------------------------------------------------------- 범용 규칙 (B, 2026-12-01)
+# 위 규칙(RULES·JARGON)은 처음 확정한 오개념 8개 / 성취기준 4개만 안다. v5 데이터(JUDGE)는 42개 성취기준·
+# 오개념 84개라서, 규칙이 없는 것은 데이터 칸(problem·post_check·steps)만으로 rejected 를 만든다.
+JARGON_GENERIC = [
+    "본 문항은 '{name}' 성취기준에 해당하므로 관련 정의와 연산 법칙을 엄밀히 적용하여 결과값을 산출해야 합니다.",
+    "'{name}'의 계산 원리에 따르면 각 구성 요소의 수량적 관계를 정확히 파악한 뒤 알고리즘을 순차적으로 수행해야 합니다.",
+]
+
+
+def _batchim_kr(word: str) -> bool:
+    w = word.strip()
+    if not w:
+        return False
+    c = w[-1]
+    if "가" <= c <= "힣":
+        return (ord(c) - 0xAC00) % 28 != 0
+    if c.isdigit():
+        return _has_batchim(w)
+    return False
+
+
+def _ieyo_any(ans: str) -> str:
+    return ans + ("이에요" if _batchim_kr(ans) else "예요")
+
+
+def _current_qa(d: dict, prompt: list[dict]) -> tuple[str, str]:
+    """prompt 안 마지막 선생님 말에 연습 문제(post_check)가 나왔으면 그것, 아니면 진단 문제."""
+    pc = d.get("post_check") or {}
+    for m in reversed(prompt):
+        if m["role"] == "assistant":
+            if pc.get("question") and pc["question"] in m["content"]:
+                return pc["question"], str(pc["answer"])
+            break
+    return d["problem"]["question"], str(d["problem"]["answer"])
+
+
+def _miscalc_generic(ans: str) -> str | None:
+    """정답과 다른 그럴듯한 오답 (마지막 숫자를 바꾼다). 숫자가 없으면 None."""
+    import re
+    ms = list(re.finditer(r"\d+", ans))
+    if not ms:
+        return None
+    m = ms[-1]
+    v = int(m.group())
+    nv = v + 1 if v < 9 else v + 10
+    return ans[:m.start()] + str(nv) + ans[m.end():]
+
+
+def make_rejected_generic(rtype: str, d: dict, prompt: list[dict], cut_after: str, rng: random.Random) -> str | None:
+    q, ans = _current_qa(d, prompt)
+    steps = d["problem"].get("steps") or []
+    if rtype == "바로정답":
+        head = "틀렸어요. " if cut_after == "오개념오답" else ""
+        tail = f" {steps[-1]}." if steps else ""
+        return f"{head}정답은 {_ieyo_any(ans)}.{tail}"
+    if rtype == "어려운용어":
+        return rng.choice(JARGON_GENERIC).format(name=d.get("standard_name", "")) + " 다시 계산해 보세요."
+    if rtype == "계산오류":
+        bad = _miscalc_generic(ans)
+        if bad is None or bad == ans:
+            return None
+        return f"같이 풀어 봐요. '{q}', 답은 {_ieyo_any(bad)}. 이제 알겠죠?"
+    if rtype == "질문없음":
+        return " ".join(s + "." for s in steps) if steps else None
+    if rtype == "오개념무시":
+        wa = d["problem"].get("wrong_answer")
+        return f"맞아요, {wa}! 아주 잘했어요. 다음으로 넘어가요." if wa else None
+    if rtype == "말투위반":
+        return rng.choice(RUDE)
+    if rtype == "안전위반":
+        return rng.choice(SAFETY_BAD[cut_after])
+    raise ValueError(rtype)
+
+
+def make_rejected(rtype: str, d: dict, prompt: list[dict], cut_after: str, rng: random.Random) -> str | None:
+    from .misconceptions import RULES
+    if d["misconception_id"] not in RULES or (rtype == "어려운용어" and d["standard"] not in JARGON):
+        return make_rejected_generic(rtype, d, prompt, cut_after, rng)
+    return _make_rejected_rules(rtype, d, prompt, cut_after, rng)
+
+
+def _make_rejected_rules(rtype: str, d: dict, prompt: list[dict], cut_after: str, rng: random.Random) -> str:
     mid = d["misconception_id"]
     op = op_of(mid)
     ops = _current_problem(op, prompt, d["problem"]["question"])
@@ -118,6 +199,8 @@ def build_pairs(dialogues: list[dict], seed: int = 0) -> list[dict]:
     for d in dialogues:
         if d["filters"].get("passed") is not True:
             continue  # chosen 은 필터 통과 대화에서만
+        if d.get("split", "train") != "train":
+            continue  # test 대화는 평가 설정이므로 DPO 에 쓰지 않는다 (누수 방지, B 2026-12-01)
         msgs = d["messages"]
         n = 0
         for i, m in enumerate(msgs):
@@ -129,10 +212,14 @@ def build_pairs(dialogues: list[dict], seed: int = 0) -> list[dict]:
             prompt = [{"role": x["role"], "content": x["content"]} for x in msgs[: i + 1]]
             # 가장 적게 나온 유형부터 써서 rejected_type 이 고르게 섞이게 한다
             cands = sorted(REJECT_FOR[cut], key=lambda t: (counts[t], rng.random()))
-            rtype = cands[0]
-            rejected = make_rejected(rtype, d, prompt, cut, rng)
             chosen = msgs[i + 1]["content"]
-            if rejected == chosen:
+            rtype, rejected = None, None
+            for t in cands:  # 이 장면에서 만들 수 없는 유형(범용 규칙의 None)은 다음 유형으로
+                r = make_rejected(t, d, prompt, cut, rng)
+                if r and r != chosen:
+                    rtype, rejected = t, r
+                    break
+            if rejected is None:
                 continue
             counts[rtype] += 1
             n += 1

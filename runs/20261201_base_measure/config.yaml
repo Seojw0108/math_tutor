@@ -1,0 +1,20 @@
+model: models/Qwen3-4B
+scenarios: probe/base_probe.jsonl
+modes: base,base_prompt,base_thinking
+n_samples: 3
+batch_size: 24
+max_new_tokens_thinking: 2048
+judge: false
+name: base_measure
+limit: null
+why: 기획서 실패 패턴 5개를 Base 에서 재고, 필터 기준값을 제안하기 위함
+_env:
+  host: sw004
+  torch: 2.7.0+cu128
+  gpu: NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition
+  gpu_count: 1
+  vram_gb: 95.0
+  bf16: true
+  cuda: '12.8'
+_git: 76d0e3e
+_started: '2026-12-01T04:25:30'

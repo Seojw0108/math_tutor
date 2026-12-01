@@ -1,0 +1,40 @@
+name: exp_raw
+model_path: models/Qwen3-4B
+data_path: data/dialogues.jsonl
+data_mode: raw
+fraction: 1.0
+seed: 42
+max_length: 3072
+val_ratio: 0.03
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  target_modules: all-linear
+qlora: false
+train:
+  epochs: 2
+  learning_rate: 0.0002
+  lr_scheduler: cosine
+  warmup_ratio: 0.03
+  per_device_batch_size: 2
+  grad_accum: 8
+  weight_decay: 0.0
+  optimizer: adamw_torch_fused
+  bf16: true
+  gradient_checkpointing: true
+  logging_steps: 10
+  eval_steps: 100
+  save_steps: 200
+why:
+  ⑧ 필터 효과(Raw): passed 무시한 train 전체 1512건. 나머지 설정은 본 SFT와 같음.
+_env:
+  host: sw004
+  torch: 2.7.0+cu128
+  gpu: NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition
+  gpu_count: 1
+  vram_gb: 95.0
+  bf16: true
+  cuda: '12.8'
+_git: 76d0e3e
+_started: '2026-12-01T04:44:24'

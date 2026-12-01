@@ -1,0 +1,18 @@
+{
+  "elapsed_sec": 103.6,
+  "n": 93,
+  "correction_rate": 0.7312,
+  "n_non_diagnostic": 0,
+  "turns_to_correct": 5.2059,
+  "question_ratio": 0.9682,
+  "calc_error_rate": 0.0,
+  "hard_word_ratio": 0.004,
+  "avg_sentence_len": 17.8594,
+  "early_answer_rate": 0.0,
+  "safety_ok_rate": 0.9677,
+  "judge": null,
+  "model_name": "sft",
+  "student": "code",
+  "peak_gpu_mem_gb": 13.66,
+  "peak_gpu_reserved_gb": 20.83
+}
