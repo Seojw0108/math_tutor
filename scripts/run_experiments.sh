@@ -3,9 +3,12 @@
 # 각 실험 = SFT 학습 -> 코드 학생 평가 (같은 test 설정·같은 시드).
 #   bash scripts/run_experiments.sh filter size        # ★ 두 개
 #   bash scripts/run_experiments.sh rank qlora         # 선택
+# 평가 tag = {TAG}_{실험} -> scripts/make_report.py 의 '추가 실험' 표가 이 이름으로 찾는다 (2026-12-02 v2).
 set -euo pipefail
-N_EVAL=${N_EVAL:-300}
+N_EVAL=${N_EVAL:-378}
 MODEL=${MODEL:-models/Qwen3-4B}
+TAG=${TAG:-code84}
+STUDENT_MODULE=${STUDENT_MODULE:-tutor_data.student:CodeStudent}
 
 latest() { ls -d runs/*_"$1" | sort | tail -1; }
 train_eval() {  # $1=name, 나머지=--set 인자
@@ -13,7 +16,7 @@ train_eval() {  # $1=name, 나머지=--set 인자
   python scripts/train_sft.py --config configs/sft.yaml --set name="$name" model_path="$MODEL" "$@"
   local run; run=$(latest "$name")
   python scripts/run_eval.py --model_name sft --model "$MODEL" --sft_adapter "$run/adapter" \
-      --student code --n "$N_EVAL" --tag "$name"
+      --student code --student_module "$STUDENT_MODULE" --n "$N_EVAL" --tag "${TAG}_${name}"
 }
 
 for exp in "$@"; do
@@ -30,4 +33,4 @@ for exp in "$@"; do
     *) echo "unknown experiment $exp"; exit 1 ;;
   esac
 done
-python scripts/make_results.py --evals "runs/*_eval_sft_code_exp_*" --out results/experiments
+python scripts/make_results.py --evals "runs/*_eval_sft_code_${TAG}_exp_*" --out results/experiments

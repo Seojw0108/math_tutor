@@ -3,7 +3,7 @@
 정식 AI 심사(tutor/judge.py, JUDGE_* 환경 변수)를 못 쓸 때 쓰는 견적용이다.
 채점자는 데이터 생성 모델(Opus)과 같은 Claude 계열이라 점수가 후할 수 있다 -> 모델 간 '상대 비교'로만 본다.
 
-  python scripts/blind_judge_pack.py make --evals "runs/*_eval_*_code_code8" --per_model 8 --out results/blind_judge
+  python scripts/blind_judge_pack.py make --evals "runs/*_eval_*_code_code84" --per_model 8 --out results/blind_judge
     -> pack.md (채점자에게 줄 섞인 대화, 모델 이름 없음), key.json (번호 -> 모델, 채점자에게 주지 않음)
   (채점자가 results/blind_judge/scores.json 에 {"번호": {"empathy":n, ..., "math_error": bool, "reason": ".."}} 저장)
   python scripts/blind_judge_pack.py score --out results/blind_judge

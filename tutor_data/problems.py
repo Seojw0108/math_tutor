@@ -11,6 +11,8 @@ import random
 from math import gcd
 
 from .misconceptions import RULES, correct_answer, same_value, wrong_answer
+from .catalog import STEPS as _V5_STEPS
+from .ops import OPS, fix_josa
 
 # ---------------------------------------------------------------- split 별 재료
 # 숫자 범위: train / test 가 겹치지 않는다.
@@ -23,7 +25,7 @@ NUMBER_RANGES = {
 
 # context(비유 소재): train / test 가 겹치지 않는다.
 CONTEXTS = {
-    "sub": {"train": ["사탕", "스티커", "구슬", "색종이"], "test": ["딱지", "우표"]},
+    "sub": {"train": ["사탕", "스티커", "구슬", "색종이"], "test": ["단추", "젤리"]},  # v5: 딱지·우표 → B 어휘 목록 안 낱말
     "div": {"train": ["사탕", "연필", "쿠키", "풍선"], "test": ["귤", "구슬"]},
     "frac_add": {"train": ["피자", "케이크", "색종이", "초콜릿"], "test": ["수박", "김밥"]},
 }
@@ -74,6 +76,12 @@ STEPS = {
 }
 
 
+STEPS = {**_V5_STEPS, **STEPS}
+for _name, _op in OPS.items():
+    CONTEXTS[_name] = _op.contexts
+    TEMPLATES[_name] = _op.templates
+
+
 def op_of(mid: str) -> str:
     return RULES[mid][0]
 
@@ -83,6 +91,8 @@ def _frac_kind(standard: str) -> str:
 
 
 def _random_operands(op: str, standard: str, split: str, rng: random.Random):
+    if op in OPS:
+        return OPS[op].gen(split, rng)
     if op == "sub":
         lo, hi = NUMBER_RANGES["sub"][split]
         a = rng.randint(lo, hi)
@@ -118,6 +128,12 @@ def _random_operands(op: str, standard: str, split: str, rng: random.Random):
 def _valid_operands(op, operands) -> bool:
     if operands is None:
         return False
+    if op in OPS:
+        try:
+            OPS[op].correct(operands)
+        except (ValueError, ZeroDivisionError, IndexError):
+            return False
+        return True
     if op == "div":
         a, b = operands
         q, r = divmod(a, b)
@@ -135,12 +151,14 @@ def is_diagnostic(mid: str, operands, siblings: list[str]) -> bool:
     if same_value(mine, correct):
         return False
     for s in siblings:
-        if s != mid and same_value(wrong_answer(s, operands), mine):
+        if s != mid and op_of(s) == op_of(mid) and same_value(wrong_answer(s, operands), mine):
             return False
     return True
 
 
 def expr(op: str, operands) -> str:
+    if op in OPS:
+        return OPS[op].expr(operands)
     if op == "sub":
         return f"{operands[0]} − {operands[1]}"
     if op == "div":
@@ -150,6 +168,8 @@ def expr(op: str, operands) -> str:
 
 
 def word_problem(op: str, template: str, context: str, operands) -> str:
+    if op in OPS:
+        return OPS[op].word(template, context, operands)
     if op == "frac_add":
         (a, b), (c, d) = operands
         return template.format(c=context, x=f"{a}/{b}", y=f"{c}/{d}")
@@ -181,5 +201,5 @@ def make_problem(mis: dict, siblings: list[str], split: str, rng: random.Random,
         "context": context,
         "template_id": template_id,
         "_operands": ops,
-        "_word_problem": word_problem(op, tmpl_pool[template_id], context, ops),
+        "_word_problem": fix_josa(word_problem(op, tmpl_pool[template_id], context, ops)),
     }

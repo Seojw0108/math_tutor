@@ -6,8 +6,10 @@
 
 - 범위: **수와 연산 42개 성취기준** (팀 결정 2026-11-29).
 - 상태(2026-12-01): 학교 GPU 서버에서 A의 v5 심사 데이터(`JUDGE.zip`)로 ① ~ ⑨를 한 바퀴 돌렸다.
-  **결과 보고서: [`results/report.ipynb`](results/report.ipynb)** (교정 성공률 Base+프롬프트 38.7% → SFT 71.0% / SFT+DPO 65.6%).
-  실행 기록과 바꾼 것은 아래 [서버 실행 기록](#서버-실행-기록-2026-12-01) 참고.
+  첫 보고서(v1, 옛 코드 학생 8개): [`results/archive/v1_20261201_code8/report.ipynb`](results/archive/v1_20261201_code8/report.ipynb)
+  (교정 성공률 Base+프롬프트 38.7% → SFT 71.0% / SFT+DPO 65.6%). 실행 기록과 바꾼 것은 아래 [서버 실행 기록](#서버-실행-기록-2026-12-01) 참고.
+- 2026-12-02: A의 84개 오개념 코드 학생으로 교체. **새 보고서(v2): [`results/report.ipynb`](results/report.ipynb)**
+  (`scripts/make_report.py`, 지금은 코드 학생 점검만 있고 서버 재실행 결과가 들어오면 채워진다). 지난 결과는 `results/archive/`.
 
 ## 폴더
 
@@ -26,7 +28,8 @@ configs/sft.yaml, dpo.yaml   ⑥⑦ 초기값 + 왜 그 값인지(why)
 probe/base_probe.jsonl       ② 손으로 만든 '아이가 틀린 직후' 장면 28개
 scripts/                     실행 스크립트 (아래 순서)
 tests/                       pytest
-tutor_data/                  A의 코드: 코드 학생(student.py), 형식 검사(validate.py), DPO 규칙 쌍(dpo.py)
+tutor_data/                  A의 코드(2026-12-02 수와 연산 묶음): 코드 학생 84개 오개념(student.py·harness_student.py),
+                             오개념 원본(catalog.py), 문제 꼴(ops.py), 형식 검사(validate.py), DPO 규칙 쌍(dpo.py)
 data/                        A의 데이터 (git 제외)
 ```
 
@@ -126,12 +129,18 @@ bash scripts/run_experiments.sh rank qlora      # 선택: LoRA rank 8/16/32, bf1
 
 ### ⑨ 결과·데모
 ```bash
-python scripts/make_results.py --evals "runs/*_eval_*_code" --out results/code
+python scripts/check_code_student.py                       # 평가 전 코드 학생 점검 (GPU 불필요)
+python scripts/make_results.py --evals "runs/*_eval_*_code_code84" --out results/code
+python scripts/make_report.py --since <첫 실행 날짜> --tag code84   # 보고서 노트북 (results/report.ipynb)
+jupyter nbconvert --to notebook --execute --inplace results/report.ipynb
 python scripts/demo.py --sft_adapter <sft> --dpo_adapter <dpo> --compare_base [--share]
 python scripts/push_adapter.py --adapter <dpo>/adapter --repo_id <계정>/<이름> --summary <dpo>/summary.json
 ```
 - `make_results.py`: 맨 위 한 줄 **"교정 성공률 Base+프롬프트 → SFT+DPO (+%p)"**, 결과 표, 영역·학년군별 부록,
   정확성 × 눈높이 그래프, 교정 실패 유형, Base 대 SLM 대화 비교.
+- `make_report.py`(v2): runs/ 를 **날짜(--since) 이후 + 평가 tag** 로 찾아 읽는다. 실행 이름이 바뀌어도, 일부만 있어도 만들어진다.
+  추가 실험은 평가 tag 를 `code84_<실험>`, 학습 이름을 `<실험>`으로 두면 '추가 실험' 표에 모인다(`run_experiments.sh`가 그렇게 한다).
+  맨 위 요약은 결과를 보고 `results/report_summary.md`에 써서 다시 돌린다.
 - 데모: 청중이 아이 역할을 하고 학년군을 바꿀 수 있다. Hugging Face 업로드는 기본이 비공개다.
 
 
@@ -164,7 +173,7 @@ A와 B 모두 같은 `metrics.py`·어휘 목록과 `kiwipiepy==0.25.1`을 써�
 
 ## 서버 실행 기록 (2026-12-01)
 
-한 일 (모든 결과는 `runs/20261201_*` 에 config·log·summary 가 있고, 표·그래프는 `results/report.ipynb`):
+한 일 (모든 결과는 `runs/20261201_*` 에 config·log·summary 가 있고, 표·그래프는 `results/archive/v1_20261201_code8/report.ipynb`):
 1. 환경: `server_setup.sh --download --persist /workspace` (venv·Qwen3-4B·env.sh). 테스트 16개 통과, `check_masking.py` OK.
 2. 데이터: `JUDGE.zip`의 `dialogues_v5_judged.jsonl`(1,890건) → `data/dialogues.jsonl`. `inspect_data.py` 결과 누수 없음.
    filters 는 B의 `metrics.py`로 다시 계산했고(심사 기준 judge ≥ 3.5) A의 원래 값은 `filters_A` 칸에 남겼다.
@@ -182,19 +191,42 @@ A와 B 모두 같은 `metrics.py`·어휘 목록과 `kiwipiepy==0.25.1`을 써�
    **후보 답 확률 비교(probe_acc)** 와 답한 비율을 추가했다. SFT 모델은 프롬프트 없이도 답 대신 되묻기 때문이다.
 9. ⑧ 실험: Raw / 데이터 25% / 50% (`/workspace/exp.sh`, 100%=Filtered=본 SFT 재사용).
 10. ④ AI 심사: API 키가 없어 정식 심사 대신 `scripts/blind_judge_pack.py`로 블라인드 표본 32건을 Claude 에이전트가 채점(견적).
-11. ⑨ 보고서: `scripts/make_report_notebook.py` → `results/report.ipynb`. `make_results.py`는 같은 tag 여러 모델일 때
+11. ⑨ 보고서: `scripts/archive/make_report_notebook_v1.py` → `results/archive/v1_20261201_code8/report.ipynb` (2026-12-02에 archive 로 옮김). `make_results.py`는 같은 tag 여러 모델일 때
     이름이 겹치던 것을 고쳤다(모델이 모두 다르면 모델 이름으로).
 
-결과 요약은 `results/report_summary.md`(노트북 맨 위와 같음).
+결과 요약은 `results/archive/v1_20261201_code8/report_summary.md`(노트북 맨 위와 같음).
 
 학습한 어댑터와 원본 모델은 서버 `/workspace/trained_models/`(공용 공간이라 나머지는 지움)에 있다:
 `Qwen3-4B/`, `sft/adapter`, `dpo/adapter`, `exp_raw/`, `exp_frac025/`, `exp_frac05/` (+ 각 summary.json·config.yaml).
 다시 쓰려면 레포를 clone 하고 `models/Qwen3-4B` 와 `runs/20261201_sft/adapter` 등을 그 위치로 연결(symlink)하면 된다.
 
+## A의 수와 연산 묶음 반영 (2026-12-02)
+
+`데이터 생성_수와 연산.zip`(A, 파일 날짜 11/29)을 받아 `tutor_data/`를 통째로 바꿨다. 데이터 3개는 `data/`에 넣는다(git 제외).
+서버에서도 zip을 풀어 `data/misconceptions.jsonl`을 꼭 넣는다(새 코드 학생이 이 파일을 읽는다).
+- `dialogues.jsonl`: JUDGE 의 `dialogues_v5_judged.jsonl`과 id·대화·split·문제·사후 문제가 **모두 같다**(심사 점수만 `null`).
+  서버에서 쓴 데이터와 같으므로 지금까지의 test 평가는 그대로 유효하다. 심사 점수로 거르려면 JUDGE 쪽 파일을 쓴다.
+- `dpo.jsonl` 3,896쌍(train & A 필터 통과 1,458건에서, 84개 오개념). 서버의 3,411쌍과 같은 종류의 규칙 쌍이라
+  **여전히 쉽다**: 질문없음·바로정답·오개념무시 rejected 에는 물음표가 없고(chosen 99~100%), 말투위반 rejected 는 문장 3개뿐.
+- **코드 학생이 84개 오개념을 다룬다.** `--student_module tutor_data.student:CodeStudent`(B 어댑터)와
+  `tutor_data.harness_student:HarnessStudent`(A 어댑터) 결과가 같다. test 378 설정 점검(하네스 `run_lessons`):
+
+  | 선생님 | 교정 성공률 |
+  |---|---|
+  | 데이터 속 원래 선생님 말 | 100% |
+  | 문제 내고 정답만 알려 줌 | 0% |
+  | 문제 내고, 아이가 틀리면 fix_point 문장 + 정답 한 번 말하고 끝(질문 없음) | **87.0%** |
+
+  가르치기 전 진단 문제에서 오개념 오답 재현 378/378. ⚠️ 아이가 한 번 틀린 뒤 핵심 낱말을 들으면 바로 '알겠다'가 되므로
+  교정 성공률은 "핵심을 짚었나"만 잰다. 질문으로 가르치는지는 한 턴 평가(질문 비율·바로 정답)로 따로 본다.
+- 형식 검사(`python -m tutor_data.validate ...`) 3개 모두 오류 0, pytest 16개 통과.
+- 2026-12-01 code8 결과는 **옛 코드 학생**으로 잰 것이라, 새 학생으로 다시 재야 모델끼리 비교된다.
+  84개 전체 평가: `--student code --student_module tutor_data.student:CodeStudent --n 378 --tag code84`.
+
 ## 아직 못 한 것
 - 정식 AI 심사·AI 학생(경우 2를 수업 전체로): 다른 계열 LLM API 키 또는 학교 GPU 오픈 모델 서버가 필요하다.
 - 사람 50건 채점 일치도(`judge_agreement.py`), 사람 학생 20회.
 - SFT하위 DPO 쌍(`export_sft_responses.py`): 응답 고르기에 실제 AI 심사가 필요하다. 규칙 쌍만으로는 DPO 가 너무 쉽다.
-- A의 코드 학생을 84개 오개념으로 넓히기(A 담당). 지금 경우 1은 8개 오개념뿐이다.
+- 경우 1(코드 학생 수업 전체)을 새 코드 학생으로 84개 오개념 전체 다시 평가(code84). 코드 학생은 2026-12-02에 받음.
 - 계산 실력 손상 줄이기: SFT 데이터에 일반 계산 문답 섞기, LoRA rank/lr 낮추기, epoch 1 비교.
 - `--engine vllm`, QLoRA(bitsandbytes), gradio 데모, Hugging Face 업로드.

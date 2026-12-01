@@ -41,6 +41,9 @@ def _keys(errs, name, d, keys):
 
 
 def _numbers_in_split(op, standard, ops, split) -> bool:
+    from .ops import OPS
+    if op in OPS:
+        return OPS[op].in_split(ops, split)
     if op == "sub":
         lo, hi = NUMBER_RANGES["sub"][split]
         return lo <= ops[0] <= hi
@@ -190,7 +193,16 @@ def check_dialogue(r: dict) -> list[str]:
         errs.append('마지막은 선생님의 "정리" 단계')
     if not any(t["stage"] == "연습" for t in teacher):
         errs.append('"연습" 단계 없음 (post_check 근거)')
-    if pc.get("question") and not any(t["stage"] == "연습" and pc["question"] in t["content"] for t in teacher):
+    def _asks_pc(text: str) -> bool:  # 글자 그대로이거나, 코드 학생이 같은 식으로 읽는가 (say 의 [post_check 기록됨] 과 같은 기준)
+        if pc["question"] in text:
+            return True
+        from .problems import expr as _expr
+        o = parse_problem(op, text)
+        try:
+            return o is not None and _expr(op, o) == pc["question"]
+        except (ValueError, KeyError, IndexError, TypeError):
+            return False
+    if pc.get("question") and not any(t["stage"] == "연습" and _asks_pc(t["content"]) for t in teacher):
         errs.append("post_check 문제가 연습 단계 선생님 말에 없음")
 
     if _keys(errs, "filters", r["filters"], spec.FILTER_KEYS):

@@ -10,6 +10,9 @@ kiwipiepy==0.25.1        # 지표 함수(easy_words) 형태소 분석. A도 같�
 pyyaml>=6.0
 matplotlib>=3.8
 pytest>=8
+nbformat>=5               # 보고서 노트북 (scripts/make_report.py)
+nbconvert                 # 노트북 실행: jupyter nbconvert --execute
+ipykernel
 
 # 선택
 bitsandbytes             # QLoRA 실험 (Linux + CUDA)

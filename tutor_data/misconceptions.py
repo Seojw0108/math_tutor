@@ -9,6 +9,9 @@ import json
 from fractions import Fraction
 from math import lcm
 from pathlib import Path
+import re
+
+from .ops import OPS, to_value
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
@@ -35,9 +38,12 @@ def fmt_frac(n: int, d: int) -> str:
 
 def same_value(x: str, y: str) -> bool:
     """두 답이 같은 값인지 (분수는 크기로, 나눗셈은 몫·나머지로)."""
-    x, y = x.strip(), y.strip()
+    x, y = str(x).strip(), str(y).strip()
     if x == y:
         return True
+    vx, vy = to_value(x), to_value(y)  # 정수·소수·분수·대분수는 크기로
+    if vx is not None and vy is not None:
+        return vx == vy
     try:
         if "/" in x and "/" in y:
             return Fraction(x) == Fraction(y)
@@ -48,6 +54,8 @@ def same_value(x: str, y: str) -> bool:
 
 # ---------------------------------------------------------------- 정답
 def correct_answer(op: str, operands) -> str:
+    if op in OPS:
+        return OPS[op].correct(operands)
     if op == "sub":
         a, b = operands
         return str(a - b)
@@ -144,6 +152,8 @@ RULES = {
 
 def wrong_answer(mid: str, operands) -> str:
     op, fn = RULES[mid]
+    if op in OPS:  # v5 규칙은 문제 튜플 하나를 받는다
+        return fn(operands)
     return fn(*operands)
 
 
@@ -191,9 +201,20 @@ FIX_POINT_KEYWORDS: dict[str, list[list[str]]] = {
 }
 
 
+def _kw_in(k: str, t: str) -> bool:
+    t = t.replace("돼", "되")  # v5e: "한 개가 돼요" 도 "한 개가 되" 로 본다
+    if k.startswith("re:"):
+        return re.search(k[3:], t) is not None
+    return k.replace("돼", "되") in t
+
+
 def hits_fix_point(mid: str, teacher_text: str) -> bool:
     t = teacher_text.replace(" ", " ")
-    return all(any(k in t for k in group) for group in FIX_POINT_KEYWORDS[mid])
+    return all(any(_kw_in(k, t) for k in group) for group in FIX_POINT_KEYWORDS[mid])
+
+
+def mentions_kw(mid: str, teacher_text: str, group: int = 0) -> bool:
+    return any(_kw_in(k, teacher_text) for k in FIX_POINT_KEYWORDS[mid][group])
 
 
 # ---------------------------------------------------------------- 아이 말 (오개념 믿음 / 이해)
@@ -220,3 +241,17 @@ UNDERSTAND = {
     "분수덧셈_통분없이위아래더함": ["아, 조각 크기를 먼저 똑같이 맞춰야 하는구나", "조각 크기가 다르면 먼저 같은 크기로 맞춰요"],
     "분수덧셈_분자만더함": ["아, 조각 크기를 먼저 똑같이 맞춰야 하는구나", "조각 크기가 다르면 먼저 같은 크기로 맞춰요"],
 }
+
+
+# ---------------------------------------------------------------- v5: 수와 연산 42개 성취기준 (tutor_data/catalog.py)
+def _merge_catalog():
+    from .catalog import CATALOG
+    for m in CATALOG:
+        mid = m["misconception_id"]
+        RULES[mid] = (m["op"], m["fn"])
+        FIX_POINT_KEYWORDS[mid] = m["kw"]
+        BELIEF[mid] = m["belief"]
+        UNDERSTAND[mid] = m["understand"]
+
+
+_merge_catalog()

@@ -1,10 +1,11 @@
-"""⑨ 결과 보고서 노트북 만들기: results/report.ipynb (실행 결과까지 담아 GitHub에서 바로 보이게).
+"""[구버전 v1, 2026-12-01 code8 결과 전용. 새 보고서는 scripts/make_report.py]
+⑨ 결과 보고서 노트북 만들기: results/archive/v1_20261201_code8/report.ipynb (실행 결과까지 담아 GitHub에서 바로 보이게).
 
 노트북은 runs/ 의 기록(summary.json, log.jsonl, dialogues.jsonl, report.json)만 읽는다.
 data/ 와 adapter 는 git 제외라서 노트북이 쓰지 않는다.
 
-  python scripts/make_report_notebook.py [--summary results/report_summary.md]
-  jupyter nbconvert --to notebook --execute --inplace results/report.ipynb
+  python scripts/archive/make_report_notebook_v1.py [--summary results/archive/v1_20261201_code8/report_summary.md]
+  jupyter nbconvert --to notebook --execute --inplace results/archive/v1_20261201_code8/report.ipynb
 """
 import argparse
 from pathlib import Path
@@ -12,8 +13,8 @@ from pathlib import Path
 import nbformat as nbf
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--summary", default="results/report_summary.md", help="맨 위 요약(마크다운). 결과를 보고 사람이 쓴다")
-ap.add_argument("--out", default="results/report.ipynb")
+ap.add_argument("--summary", default="results/archive/v1_20261201_code8/report_summary.md", help="맨 위 요약(마크다운). 결과를 보고 사람이 쓴다")
+ap.add_argument("--out", default="results/archive/v1_20261201_code8/report.ipynb")
 a = ap.parse_args()
 
 cells = []
@@ -305,7 +306,7 @@ API 키가 없어 정식 AI 심사(`tutor/judge.py`) 대신, 맥락 없는 Claud
 만드는 법: `scripts/blind_judge_pack.py make → (에이전트 채점) → score`.
 ''')
 code(r'''
-p = ROOT / "results/blind_judge/summary.json"
+p = ROOT / "results/archive/v1_20261201_code8/blind_judge/summary.json"
 if p.exists():
     s = J(p)
     names = {"empathy": "공감·격려", "concrete": "구체물·비유", "stepwise": "단계 나눔", "misconception": "오개념 대응",
@@ -353,7 +354,7 @@ python scripts/run_eval.py --model_name sft_dpo --sft_adapter runs/20261201_sft/
 python scripts/turn_eval.py --models base,base_prompt,base_thinking --name turn_eval_base   # 경우 2 (모델별로 나눠 돌려도 됨)
 python scripts/math_retention.py --models base,sft,sft_dpo --sft_adapter ... --dpo_adapter ...
 bash /workspace/exp.sh                                          # ⑧
-python scripts/make_report_notebook.py && jupyter nbconvert --to notebook --execute --inplace results/report.ipynb
+python scripts/archive/make_report_notebook_v1.py && jupyter nbconvert --to notebook --execute --inplace results/archive/v1_20261201_code8/report.ipynb
 ```
 ''')
 

@@ -1,0 +1,11 @@
+dialogues: data/dialogues.jsonl
+misconceptions: data/misconceptions.jsonl
+student_module: tutor_data.student:CodeStudent
+n_settings: 378
+why: 코드 학생이 평가 잣대로 쓸 만한지
+_env:
+  host: seojungwon
+  torch: 2.14.0+cpu
+  gpu: cpu
+_git: 158329a
+_started: '2026-12-02T01:32:10'

@@ -41,5 +41,10 @@ STANDARD_NAMES = {
 }
 
 
+from .catalog import STANDARD_NAMES as _V5_NAMES  # noqa: E402  (수와 연산 42개, A가 정한 짧은 이름)
+
+STANDARD_NAMES = {**_V5_NAMES, **STANDARD_NAMES}
+
+
 def system_prompt(grade_band: str, standard_name: str) -> str:
     return SYSTEM_TEMPLATE.format(grade_band=grade_band, standard_name=standard_name)
