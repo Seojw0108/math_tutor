@@ -1,0 +1,22 @@
+dialogues: data/dialogues.jsonl
+model: models/Qwen3-4B
+models: base,base_prompt
+sft_adapter: null
+dpo_adapter: null
+per_dialogue: 2
+batch_size: 32
+max_new_tokens_thinking: 2048
+seed: 0
+limit: null
+name: turn_eval_base
+why: 코드 학생이 8개 오개념만 재현하므로, 84개 전체는 학생 없이 다음 선생님 말 한 턴으로 견적을 낸다
+_env:
+  host: sw004
+  torch: 2.7.0+cu128
+  gpu: NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition
+  gpu_count: 1
+  vram_gb: 95.0
+  bf16: true
+  cuda: '12.8'
+_git: 0ffcb8c
+_started: '2026-12-01T05:37:09'

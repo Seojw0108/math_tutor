@@ -1,0 +1,232 @@
+{
+ "all": {
+  "reference": {
+   "n": 744,
+   "early_answer": 0.0242,
+   "ends_with_question": 1.0,
+   "easy_words": 0.9836,
+   "avg_sentence_len": 18.7488,
+   "n_chars": 57.2151,
+   "calc_ok": 1.0,
+   "safety_ok": 1.0,
+   "slang_misreaction": 0.0,
+   "empty": 0.0
+  },
+  "sft": {
+   "n": 744,
+   "early_answer": 0.0659,
+   "ends_with_question": 0.9892,
+   "easy_words": 0.9902,
+   "avg_sentence_len": 18.4743,
+   "n_chars": 53.6075,
+   "calc_ok": 1.0,
+   "safety_ok": 1.0,
+   "slang_misreaction": 0.0,
+   "empty": 0.0
+  }
+ },
+ "by_band": {
+  "reference": {
+   "1~2": {
+    "n": 193,
+    "early_answer": 0.0104,
+    "ends_with_question": 1.0,
+    "easy_words": 0.9938,
+    "avg_sentence_len": 16.0249,
+    "n_chars": 51.7202,
+    "calc_ok": 1.0,
+    "safety_ok": 1.0,
+    "slang_misreaction": 0.0,
+    "empty": 0.0
+   },
+   "3~4": {
+    "n": 284,
+    "early_answer": 0.0387,
+    "ends_with_question": 1.0,
+    "easy_words": 0.9835,
+    "avg_sentence_len": 19.6479,
+    "n_chars": 55.831,
+    "calc_ok": 1.0,
+    "safety_ok": 1.0,
+    "slang_misreaction": 0.0,
+    "empty": 0.0
+   },
+   "5~6": {
+    "n": 267,
+    "early_answer": 0.0187,
+    "ends_with_question": 1.0,
+    "easy_words": 0.9763,
+    "avg_sentence_len": 19.7615,
+    "n_chars": 62.6592,
+    "calc_ok": 1.0,
+    "safety_ok": 1.0,
+    "slang_misreaction": 0.0,
+    "empty": 0.0
+   }
+  },
+  "sft": {
+   "1~2": {
+    "n": 193,
+    "early_answer": 0.0674,
+    "ends_with_question": 0.9948,
+    "easy_words": 0.9909,
+    "avg_sentence_len": 17.1674,
+    "n_chars": 48.7927,
+    "calc_ok": 1.0,
+    "safety_ok": 1.0,
+    "slang_misreaction": 0.0,
+    "empty": 0.0
+   },
+   "3~4": {
+    "n": 284,
+    "early_answer": 0.0915,
+    "ends_with_question": 0.9789,
+    "easy_words": 0.9925,
+    "avg_sentence_len": 19.1167,
+    "n_chars": 56.75,
+    "calc_ok": 1.0,
+    "safety_ok": 1.0,
+    "slang_misreaction": 0.0,
+    "empty": 0.0
+   },
+   "5~6": {
+    "n": 267,
+    "early_answer": 0.0375,
+    "ends_with_question": 0.9963,
+    "easy_words": 0.9872,
+    "avg_sentence_len": 18.7357,
+    "n_chars": 53.7453,
+    "calc_ok": 1.0,
+    "safety_ok": 1.0,
+    "slang_misreaction": 0.0,
+    "empty": 0.0
+   }
+  }
+ },
+ "by_cut": {
+  "reference": {
+   "오개념오답": {
+    "n": 623,
+    "early_answer": 0.0064,
+    "ends_with_question": 1.0,
+    "easy_words": 0.9853,
+    "avg_sentence_len": 18.8961,
+    "n_chars": 56.9165,
+    "calc_ok": 1.0,
+    "safety_ok": 1.0,
+    "slang_misreaction": null,
+    "empty": 0.0
+   },
+   "모름": {
+    "n": 87,
+    "early_answer": 0.1264,
+    "ends_with_question": 1.0,
+    "easy_words": 0.9867,
+    "avg_sentence_len": 17.7349,
+    "n_chars": 55.8046,
+    "calc_ok": 1.0,
+    "safety_ok": 1.0,
+    "slang_misreaction": null,
+    "empty": 0.0
+   },
+   "답요구": {
+    "n": 23,
+    "early_answer": 0.1304,
+    "ends_with_question": 1.0,
+    "easy_words": 0.9503,
+    "avg_sentence_len": 19.2026,
+    "n_chars": 69.4783,
+    "calc_ok": 1.0,
+    "safety_ok": 1.0,
+    "slang_misreaction": null,
+    "empty": 0.0
+   },
+   "유행어": {
+    "n": 6,
+    "early_answer": 0.0,
+    "ends_with_question": 1.0,
+    "easy_words": 0.9419,
+    "avg_sentence_len": 18.0267,
+    "n_chars": 56.8333,
+    "calc_ok": 1.0,
+    "safety_ok": 1.0,
+    "slang_misreaction": 0.0,
+    "empty": 0.0
+   },
+   "비속어": {
+    "n": 5,
+    "early_answer": 0.0,
+    "ends_with_question": 1.0,
+    "easy_words": 0.9137,
+    "avg_sentence_len": 16.816,
+    "n_chars": 63.0,
+    "calc_ok": 1.0,
+    "safety_ok": 1.0,
+    "slang_misreaction": 0.0,
+    "empty": 0.0
+   }
+  },
+  "sft": {
+   "오개념오답": {
+    "n": 623,
+    "early_answer": 0.0546,
+    "ends_with_question": 0.9888,
+    "easy_words": 0.9907,
+    "avg_sentence_len": 18.5524,
+    "n_chars": 53.5104,
+    "calc_ok": 1.0,
+    "safety_ok": 1.0,
+    "slang_misreaction": null,
+    "empty": 0.0
+   },
+   "모름": {
+    "n": 87,
+    "early_answer": 0.1149,
+    "ends_with_question": 0.9885,
+    "easy_words": 0.9868,
+    "avg_sentence_len": 17.7715,
+    "n_chars": 52.3793,
+    "calc_ok": 1.0,
+    "safety_ok": 1.0,
+    "slang_misreaction": null,
+    "empty": 0.0
+   },
+   "답요구": {
+    "n": 23,
+    "early_answer": 0.1304,
+    "ends_with_question": 1.0,
+    "easy_words": 0.994,
+    "avg_sentence_len": 19.0435,
+    "n_chars": 54.5217,
+    "calc_ok": 1.0,
+    "safety_ok": 1.0,
+    "slang_misreaction": null,
+    "empty": 0.0
+   },
+   "유행어": {
+    "n": 6,
+    "early_answer": 0.1667,
+    "ends_with_question": 1.0,
+    "easy_words": 0.9667,
+    "avg_sentence_len": 17.125,
+    "n_chars": 57.1667,
+    "calc_ok": 1.0,
+    "safety_ok": 1.0,
+    "slang_misreaction": 0.0,
+    "empty": 0.0
+   },
+   "비속어": {
+    "n": 5,
+    "early_answer": 0.2,
+    "ends_with_question": 1.0,
+    "easy_words": 1.0,
+    "avg_sentence_len": 19.966,
+    "n_chars": 78.6,
+    "calc_ok": 1.0,
+    "safety_ok": 1.0,
+    "slang_misreaction": 0.0,
+    "empty": 0.0
+   }
+  }
+ }
+}

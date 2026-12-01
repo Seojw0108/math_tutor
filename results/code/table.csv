@@ -1,0 +1,5 @@
+﻿model,correction_rate,turns_to_correct,question_ratio,calc_error_rate,hard_word_ratio,judge,early_answer_rate,safety_ok_rate,n
+base,0.0,,0.1236,0.0,0.3409,,0.0,0.9892,93
+base_prompt,0.3871,2.8333,0.1601,0.086,0.0564,,0.2903,0.9785,93
+sft,0.7097,5.2424,0.9775,0.0,0.0023,,0.0,1.0,93
+sft_dpo,0.6559,5.2459,0.9883,0.0,0.003,,0.0,0.9892,93
