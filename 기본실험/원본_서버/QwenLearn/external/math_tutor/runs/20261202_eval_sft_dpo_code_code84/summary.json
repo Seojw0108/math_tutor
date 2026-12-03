@@ -1,0 +1,18 @@
+{
+  "elapsed_sec": 349.8,
+  "n": 378,
+  "correction_rate": 0.6349,
+  "n_non_diagnostic": 0,
+  "turns_to_correct": 5.2917,
+  "question_ratio": 0.9896,
+  "calc_error_rate": 0.0,
+  "hard_word_ratio": 0.0149,
+  "avg_sentence_len": 18.5293,
+  "early_answer_rate": 0.0,
+  "safety_ok_rate": 0.9974,
+  "judge": null,
+  "model_name": "sft_dpo",
+  "student": "code",
+  "peak_gpu_mem_gb": 26.91,
+  "peak_gpu_reserved_gb": 93.71
+}

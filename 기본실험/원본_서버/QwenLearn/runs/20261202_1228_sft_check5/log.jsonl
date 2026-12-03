@@ -1,0 +1,9 @@
+{"event": "start", "python": "3.11.12", "host": "sw004", "torch": "2.7.0+cu128", "gpu": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition", "vram_gb": 102.0, "transformers": "5.17.0", "peft": "0.21.0", "trl": "1.14.0", "datasets": "5.0.1", "accelerate": "1.15.0", "time": 0.1}
+{"event": "data", "n_train": 1201, "n_val": 37, "teacher_turns": 11038, "mean_tokens": 603.0, "max_tokens": 948, "truncated": 0, "model_class": "AutoModelForCausalLM", "lora_targets": {"down_proj": 1, "gate_proj": 1, "in_proj_a": 1, "in_proj_b": 1, "in_proj_qkv": 1, "in_proj_z": 1, "k_proj": 1, "o_proj": 1, "out_proj": 1, "q_proj": 1, "up_proj": 1, "v_proj": 1}, "trainable_params": 32464896, "total_params": 4238216192, "trainable_pct": 0.766, "time": 0.1}
+{"step": 1, "loss": 1.9659183025360107, "grad_norm": 1.8120938539505005, "learning_rate": 0.0, "epoch": 0.013311148086522463, "time": 7.6}
+{"step": 2, "loss": 1.9004299640655518, "grad_norm": 1.7492386102676392, "learning_rate": 0.0002, "epoch": 0.026622296173044926, "time": 12.8}
+{"step": 3, "loss": 1.7296831607818604, "grad_norm": 0.9044501781463623, "learning_rate": 0.00017071067811865476, "epoch": 0.03993344425956739, "time": 17.3}
+{"step": 4, "loss": 1.6560626029968262, "grad_norm": 0.8639007806777954, "learning_rate": 0.0001, "epoch": 0.05324459234608985, "time": 21.9}
+{"step": 5, "loss": 1.6085196733474731, "grad_norm": 0.8502369523048401, "learning_rate": 2.9289321881345254e-05, "epoch": 0.06655574043261231, "time": 26.6}
+{"step": 5, "train_runtime": 26.5009, "train_samples_per_second": 3.019, "train_steps_per_second": 0.189, "total_flos": 1115079879499776.0, "train_loss": 1.7721227407455444, "epoch": 0.06655574043261231, "time": 27.0}
+{"step": 5, "eval_loss": 1.6208128929138184, "eval_runtime": 2.5915, "eval_samples_per_second": 14.277, "eval_steps_per_second": 7.332, "epoch": 0.06655574043261231, "time": 39.1}

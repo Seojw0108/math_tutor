@@ -1,0 +1,35 @@
+name: dpo_2b
+model_path: models/Qwen3.5-2B
+model_class: auto
+sft_adapter: runs/20261203_0954_sft_2b/adapter
+engine: trl
+seed: 42
+max_length: 3072
+val_ratio: 0.03
+data:
+  dialogues: data/dialogues.jsonl
+  exclude_ids: null
+  dpo: data/dpo_v6.jsonl
+  same_as_sft: false
+  mode: filtered
+  judge_min: 3.5
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  target_modules: language_linear
+train:
+  epochs: 1
+  beta: 0.1
+  learning_rate: 5.0e-06
+  lr_scheduler: cosine
+  warmup_ratio: 0.1
+  per_device_batch_size: 2
+  grad_accum: 8
+  optimizer: adamw_torch_fused
+  bf16: true
+  gradient_checkpointing: true
+  logging_steps: 10
+  eval_steps: 50
+  save_steps: 200
+why: '실험 B: 1차와 같고 모델만 Qwen3.5-2B'

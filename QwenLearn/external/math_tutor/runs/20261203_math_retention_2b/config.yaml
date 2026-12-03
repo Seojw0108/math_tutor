@@ -1,0 +1,18 @@
+models: base,sft,sft_dpo
+model: /workspace/QwenLearn/models/Qwen3.5-2B
+sft_adapter: /workspace/QwenLearn/runs/20261203_0954_sft_2b/adapter
+dpo_adapter: /workspace/QwenLearn/runs/20261203_1012_dpo_2b/adapter
+n: 200
+batch_size: 32
+why: LoRA 학습 뒤에도 계산 실력이 그대로인지 (기획서 모델 원칙). 생성 정답률은 '되묻기' 행동에 가려지므로 답한 문제만의 정답률과 후보
+  답 확률 비교(probe_acc)를 함께 본다
+_env:
+  host: sw004
+  torch: 2.7.0+cu128
+  gpu: NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition
+  gpu_count: 1
+  vram_gb: 95.0
+  bf16: true
+  cuda: '12.8'
+_git: 75c1e54
+_started: '2026-12-03T10:50:54'

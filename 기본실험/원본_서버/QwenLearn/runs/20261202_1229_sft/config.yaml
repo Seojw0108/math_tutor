@@ -1,0 +1,37 @@
+name: sft
+model_path: models/Qwen3.5-4B
+model_class: auto
+seed: 42
+max_length: 3072
+val_ratio: 0.03
+data:
+  dialogues: data/dialogues.jsonl
+  exclude_ids: null
+  mode: filtered
+  judge_min: 3.5
+  fraction: 1.0
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  target_modules: language_linear
+qlora: false
+train:
+  epochs: 2
+  learning_rate: 0.0002
+  lr_scheduler: cosine
+  warmup_ratio: 0.03
+  per_device_batch_size: 2
+  grad_accum: 8
+  weight_decay: 0.0
+  optimizer: adamw_torch_fused
+  bf16: true
+  gradient_checkpointing: true
+  logging_steps: 10
+  eval_steps: 50
+  save_steps: 200
+why: '📄 파이프라인 PDF ⑥ 초기값: LoRA 전체 선형층, rank/alpha 16/32, lr 2e-4 cosine warmup 3%,
+  epoch 2~3 중 2, 최대 길이 2,048~4,096 중 3,072, bf16. 유효 배치 16 은 B 레포 값. 모델은 사용자 지정(Qwen3.5-4B).
+  이 모델은 비전 인코더가 붙어 있어 ''전체 선형층'' = 언어 모델의 선형층 전부로 둔다.
+
+  '

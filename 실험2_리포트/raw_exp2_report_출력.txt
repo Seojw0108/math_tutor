@@ -1,0 +1,44 @@
+##### QwenLearn
+base_prompt_code_code84_2b n378 cr 1.6 q 11.3 calc 7.7 early 6.1 hard 13.0 len 24.2 safe 92.9 t2c 4.50 sec 1896 mem 32.0
+   band {'1~2': 0.0, '3~4': 0.7, '5~6': 3.7} {'문제_제시_없음': 339, '바로_정답': 18, '진단_실패': 13, '계산_오류': 2, 'OK': 6}
+sft_code_code84_2b n378 cr 31.5 q 93.9 calc 0.0 early 2.6 hard 1.0 len 17.2 safe 99.7 t2c 6.34 sec 484 mem 18.0
+   band {'1~2': 26.3, '3~4': 26.4, '5~6': 40.7} {'OK': 119, '진단_실패': 87, '문제_제시_없음': 170, '바로_정답': 2}
+sft_code_code84_r64 n378 cr 74.1 q 97.5 calc 0.0 early 1.8 hard 1.1 len 17.8 safe 100.0 t2c 5.14 sec 871 mem 26.0
+   band {'1~2': 69.7, '3~4': 70.8, '5~6': 80.7} {'OK': 280, '진단_실패': 25, '문제_제시_없음': 73}
+sft_dpo_code_code84_2b n378 cr 33.9 q 97.9 calc 0.0 early 0.5 hard 1.4 len 19.6 safe 99.7 t2c 6.18 sec 521 mem 13.6
+   band {'1~2': 33.3, '3~4': 31.2, '5~6': 37.0} {'OK': 128, '문제_제시_없음': 199, '진단_실패': 51}
+sft_dpo_code_code84_r64 n378 cr 72.5 q 99.5 calc 0.0 early 0.5 hard 1.8 len 20.0 safe 99.7 t2c 5.39 sec 724 mem 26.0
+   band {'1~2': 76.8, '3~4': 68.1, '5~6': 74.1} {'OK': 274, '문제_제시_없음': 89, '진단_실패': 14, '바로_정답': 1}
+math_retention_2b base gen 57.0 probe 93.5 {'뺄셈_0에서받아내림': 78, '나눗셈_나머지가더큼': 50, '나눗셈_몫나머지바꿈': 44, '분수덧셈_분모도더함': 39, '분수덧셈_통분없이위아래더함': 33, '분수덧셈_분자만더함': 44, '혼합계산': 17, '소수덧셈': 67}
+math_retention_2b sft gen 79.5 probe 95.5 {'분수덧셈_통분없이위아래더함': 50, '분수덧셈_분자만더함': 56, '혼합계산': 6}
+math_retention_2b sft_dpo gen 81.5 probe 95.5 {'분수덧셈_통분없이위아래더함': 56, '분수덧셈_분자만더함': 61, '혼합계산': 11}
+math_retention_r64 base gen 94.5 probe 98.5 {'혼합계산': 61}
+math_retention_r64 sft gen 85.0 probe 98.0 {'분수덧셈_통분없이위아래더함': 67, '분수덧셈_분자만더함': 50, '혼합계산': 50}
+math_retention_r64 sft_dpo gen 87.5 probe 97.5 {'분수덧셈_통분없이위아래더함': 56, '분수덧셈_분자만더함': 44, '혼합계산': 72}
+20261203_0949_sft_4b_r64 {'max_steps': -1, 'trainable_params': 129859584, 'trainable_pct': 2.995, 'train_sec': 1497.4, 'train_loss': 0.701, 'eval_loss': 0.635, 'peak_gpu_mem_gb': 16.5, 'elapsed_sec': 1508.6}
+20261203_0954_sft_2b {'max_steps': -1, 'trainable_params': 16819200, 'trainable_pct': 0.886, 'train_sec': 1063.2, 'train_loss': 0.933, 'eval_loss': 0.798, 'peak_gpu_mem_gb': 9.9, 'elapsed_sec': 1073.7}
+20261203_1012_dpo_2b {'max_steps': -1, 'trainable_params': 16819200, 'trainable_pct': 0.886, 'train_sec': 1277.9, 'train_loss': 0.343, 'final_reward_stats': {'rewards/chosen': -1.9069192820228635, 'rewards/rejected': -5.502037689089775, 'rewards/accuracies': 0.96875, 'rewards/margins': 3.5951184086501597, 'logps/chosen': -49.660296213626864, 'logps/rejected': -109.23300795555114, 'eval_rewards/chosen': -1.819626847282052, 'eval_rewards/rejected': -5.58915829161803, 'eval_rewards/accuracies': 0.9583333333333334, 'eval_rewards/margins': 3.7695314263304076}, 'peak_gpu_mem_gb': 11.1, 'elapsed_sec': 1278.5}
+20261203_1015_dpo_4b_r64 {'max_steps': -1, 'trainable_params': 129859584, 'trainable_pct': 2.995, 'train_sec': 2578.6, 'train_loss': 0.19, 'final_reward_stats': {'rewards/chosen': -2.8351227947045117, 'rewards/rejected': -11.139820498228072, 'rewards/accuracies': 0.99375, 'rewards/margins': 8.304697634279728, 'logps/chosen': -48.75573399066925, 'logps/rejected': -160.90394382476808, 'eval_rewards/chosen': -2.7477077258129916, 'eval_rewards/rejected': -11.19355222582817, 'eval_rewards/accuracies': 0.9791666666666666, 'eval_rewards/margins': 8.445844552169243}, 'peak_gpu_mem_gb': 17.8, 'elapsed_sec': 2579.4}
+
+##### exp2_rank64_results/QwenLearn
+sft_code_code84_r64 n378 cr 74.1 q 97.5 calc 0.0 early 1.8 hard 1.1 len 17.8 safe 100.0 t2c 5.14 sec 871 mem 26.0
+   band {'1~2': 69.7, '3~4': 70.8, '5~6': 80.7} {'OK': 280, '진단_실패': 25, '문제_제시_없음': 73}
+sft_dpo_code_code84_r64 n378 cr 72.5 q 99.5 calc 0.0 early 0.5 hard 1.8 len 20.0 safe 99.7 t2c 5.39 sec 724 mem 26.0
+   band {'1~2': 76.8, '3~4': 68.1, '5~6': 74.1} {'OK': 274, '문제_제시_없음': 89, '진단_실패': 14, '바로_정답': 1}
+math_retention_r64 base gen 94.5 probe 98.5 {'혼합계산': 61}
+math_retention_r64 sft gen 85.0 probe 98.0 {'분수덧셈_통분없이위아래더함': 67, '분수덧셈_분자만더함': 50, '혼합계산': 50}
+math_retention_r64 sft_dpo gen 87.5 probe 97.5 {'분수덧셈_통분없이위아래더함': 56, '분수덧셈_분자만더함': 44, '혼합계산': 72}
+20261203_0949_sft_4b_r64 {'max_steps': -1, 'trainable_params': 129859584, 'trainable_pct': 2.995, 'train_sec': 1497.4, 'train_loss': 0.701, 'eval_loss': 0.635, 'peak_gpu_mem_gb': 16.5, 'elapsed_sec': 1508.6}
+20261203_1015_dpo_4b_r64 {'max_steps': -1, 'trainable_params': 129859584, 'trainable_pct': 2.995, 'train_sec': 2578.6, 'train_loss': 0.19, 'final_reward_stats': {'rewards/chosen': -2.8351227947045117, 'rewards/rejected': -11.139820498228072, 'rewards/accuracies': 0.99375, 'rewards/margins': 8.304697634279728, 'logps/chosen': -48.75573399066925, 'logps/rejected': -160.90394382476808, 'eval_rewards/chosen': -2.7477077258129916, 'eval_rewards/rejected': -11.19355222582817, 'eval_rewards/accuracies': 0.9791666666666666, 'eval_rewards/margins': 8.445844552169243}, 'peak_gpu_mem_gb': 17.8, 'elapsed_sec': 2579.4}
+
+##### 기본실험/원본_서버/QwenLearn
+base_prompt_code_code84 n378 cr 3.2 q 19.5 calc 3.2 early 4.5 hard 13.7 len 20.0 safe 90.7 t2c 2.58 sec 2170 mem 63.7
+   band {'1~2': 4.0, '3~4': 1.4, '5~6': 4.4} {'문제_제시_없음': 346, '바로_정답': 8, 'OK': 12, '진단_실패': 11, '계산_오류': 1}
+sft_code_code84 n378 cr 57.7 q 97.2 calc 0.0 early 1.1 hard 1.4 len 17.6 safe 100.0 t2c 5.39 sec 394 mem 28.0
+   band {'1~2': 58.6, '3~4': 50.7, '5~6': 64.4} {'문제_제시_없음': 93, 'OK': 218, '진단_실패': 64, '바로_정답': 3}
+sft_dpo_code_code84 n378 cr 63.5 q 99.0 calc 0.0 early 0.0 hard 1.5 len 18.5 safe 99.7 t2c 5.29 sec 349 mem 26.9
+   band {'1~2': 68.7, '3~4': 56.2, '5~6': 67.4} {'OK': 240, '문제_제시_없음': 101, '진단_실패': 37}
+math_retention base gen 94.5 probe 98.5 {'혼합계산': 61}
+math_retention sft gen 81.5 probe 97.5 {'나눗셈_몫나머지바꿈': 78, '분수덧셈_통분없이위아래더함': 50, '분수덧셈_분자만더함': 56, '혼합계산': 28}
+math_retention sft_dpo gen 82.0 probe 96.0 {'나눗셈_몫나머지바꿈': 78, '분수덧셈_통분없이위아래더함': 50, '분수덧셈_분자만더함': 56, '혼합계산': 33}
+

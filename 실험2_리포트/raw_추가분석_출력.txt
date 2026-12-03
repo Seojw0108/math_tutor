@@ -1,0 +1,84 @@
+same id set across runs: True 378
+same problem per id: True
+
+== paired comparisons (new success / new failure / exact McNemar p)
+4B SFT r16  -> 4B SFT r64 : 218->280  +101 -39  p=1.6e-07
+4B DPO r16  -> 4B DPO r64 : 240->274  +75 -41  p=0.002
+4B SFT r16  -> 4B DPO r16 : 218->240  +82 -60  p=0.078
+4B SFT r64  -> 4B DPO r64 : 280->274  +53 -59  p=0.64
+2B SFT r16  -> 2B DPO r16 : 119->128  +66 -57  p=0.47
+2B SFT r16  -> 4B SFT r16 : 119->218  +132 -33  p=3.2e-15
+2B DPO r16  -> 4B DPO r16 : 128->240  +140 -28  p=4.1e-19
+
+== correction rate 95% CI
+4B Base+P     3.2%  [1.8, 5.5]
+4B SFT r16   57.7%  [52.6, 62.6]
+4B DPO r16   63.5%  [58.5, 68.2]
+4B SFT r64   74.1%  [69.4, 78.2]
+4B DPO r64   72.5%  [67.8, 76.7]
+2B Base+P     1.6%  [0.7, 3.4]
+2B SFT r16   31.5%  [27.0, 36.3]
+2B DPO r16   33.9%  [29.3, 38.8]
+
+== per standard (successes /9), models: 4B SFT r16, 4B DPO r16, 4B SFT r64, 4B DPO r64, 2B SFT, 2B DPO
+[6수01-03]    올림, 버림, 반올림    n9  1  0  1  0  0  0
+[4수01-11]    분수의 크기 비교      n9  1  0  3  1  1  1
+[2수01-07]    덧셈과 뺄셈의 관계     n9  4  4  2  3  0  2
+[4수01-10]    가분수와 대분수       n9  4  6  9  3  0  0
+[6수01-01]    혼합 계산          n9  7  4  5  3  4  2
+[6수01-07]    분모가 다른 분수의 크기  n9  2  3  6  3  5  3
+[4수01-01]    다섯 자리 이상의 수    n9  6  2  8  4  2  1
+[2수01-06]    두 자리 수의 덧셈     n9  3  1  7  4  2  2
+[4수01-15]    분모가 같은 분수의 덧셈  n9  4  5  6  4  3  4
+[2수01-01]    100까지의 수 세기    n9  6  5  6  5  2  2
+[4수01-13]    소수 두 자리 수와 세 자 n9  6  6  9  5  2  2
+[4수01-02]    큰 수의 크기 비교     n9  3  1  5  5  4  2
+[6수01-02]    이상, 이하, 초과, 미만 n9  8  4  8  5  7  3
+[4수01-04]    두 자리 수와 한 자리 수 n9  5  5  2  6  1  2
+[6수01-06]    크기가 같은 분수      n9  9  8  9  6  5  2
+[4수01-14]    소수의 크기 비교      n9  6  4  7  6  5  2
+[4수01-12]    소수 한 자리 수      n9  3  8  4  6  1  2
+[6수01-04]    최대공약수          n9  7  9  8  7  4  7
+[2수01-02]    네 자리 수의 자릿값    n9  7  6  7  7  0  0
+[6수01-14]    나눗셈의 몫을 소수로 나타 n9  5  4  8  7  3  5
+[4수01-03]    세 자리 수의 뺄셈     n9  5  4  5  7  0  3
+[6수01-15]    소수의 나눗셈        n9  4  4  7  7  0  1
+[2수01-10]    곱셈의 의미         n9  8  8  4  8  5  2
+[4수01-16]    소수의 덧셈         n9  0  5  7  8  2  7
+[2수01-05]    덧셈과 뺄셈의 의미     n9  2  5  6  8  0  0
+[4수01-08]    어림셈            n9  6  8  6  8  1  3
+[6수01-10]    나눗셈의 몫을 분수로 나타 n9  5  3  9  8  2  3
+[2수01-11]    곱셈구구           n9  4  8  5  8  4  5
+[2수01-08]    세 수의 덧셈과 뺄셈    n9  8  9  9  8  2  6
+[2수01-03]    네 자리 수의 계열과 크기 n9  3  8  5  8  2  4
+[2수01-09]    □가 있는 덧셈식      n9  5  6  9  8  6  5
+[4수01-06]    나누는 수가 한 자리 수인 n9  5  7  8  8  6  6
+[4수01-07]    나누는 수가 두 자리 수인 n9  7  6  9  9  5  3
+[4수01-05]    나눗셈의 의미        n9  6  5  7  9  3  0
+[6수01-08]    분모가 다른 분수의 덧셈  n9  9  9  9  9  5  5
+[6수01-13]    소수의 곱셈         n9  5  9  8  9  4  5
+[6수01-09]    분수의 곱셈         n9  8  9  7  9  6  3
+[6수01-05]    최소공배수          n9  7  8  7  9  4  6
+[2수01-04]    수의 가르기와 모으기    n9  8  8  9  9  3  5
+[6수01-11]    분수의 나눗셈        n9  6  8  8  9  2  3
+[4수01-09]    분수의 뜻          n9  6  9  7  9  2  7
+[6수01-12]    분수를 소수로 나타내기   n9  4  9  9  9  4  2
+always <=1/9 across all trained models: [('[6수01-03]', '올림, 버림, 반올림')]
+
+== failure detail for r64 non-diagnostic: teacher_turns dist
+4B SFT r16 93 turns {12: 93} showed_misc {False: 93}
+4B DPO r16 101 turns {12: 101} showed_misc {False: 101}
+4B SFT r64 73 turns {12: 73} showed_misc {False: 73}
+4B DPO r64 89 turns {12: 89} showed_misc {False: 89}
+2B SFT r16 170 turns {12: 170} showed_misc {False: 170}
+2B DPO r16 199 turns {12: 199} showed_misc {False: 199}
+
+== generic "이유" questions share of teacher turns, and avg teacher chars
+4B Base+P   turns  4434  generic   1.1%  avg chars 283.1  distinct-ratio 0.78
+4B SFT r16  turns  3394  generic   7.3%  avg chars  54.9  distinct-ratio 0.98
+4B DPO r16  turns  3324  generic   8.8%  avg chars  58.3  distinct-ratio 0.97
+4B SFT r64  turns  3006  generic   7.5%  avg chars  54.7  distinct-ratio 0.98
+4B DPO r64  turns  3204  generic   9.3%  avg chars  61.9  distinct-ratio 0.98
+2B Base+P   turns  4501  generic   2.4%  avg chars 362.1  distinct-ratio 0.67
+2B SFT r16  turns  4017  generic   5.8%  avg chars  51.7  distinct-ratio 0.98
+2B DPO r16  turns  4024  generic   9.5%  avg chars  60.0  distinct-ratio 0.99

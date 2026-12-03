@@ -1,0 +1,26 @@
+model_name: sft_dpo
+model: /workspace/QwenLearn/models/Qwen3.5-4B
+sft_adapter: /workspace/QwenLearn/runs/20261202_1229_sft/adapter
+dpo_adapter: /workspace/QwenLearn/runs/20261202_1306_dpo/adapter
+engine: hf
+dialogues: data/dialogues.jsonl
+misconceptions: data/misconceptions.jsonl
+student: code
+student_module: tutor_data.student:CodeStudent
+n: 378
+max_turns: 12
+seed: 0
+batch_size: 64
+judge: false
+tag: code84
+n_unique_settings: 378
+_env:
+  host: sw004
+  torch: 2.7.0+cu128
+  gpu: NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition
+  gpu_count: 1
+  vram_gb: 95.0
+  bf16: true
+  cuda: '12.8'
+_git: 75c1e54
+_started: '2026-12-02T13:47:34'

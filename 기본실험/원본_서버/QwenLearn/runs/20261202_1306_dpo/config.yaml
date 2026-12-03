@@ -1,0 +1,40 @@
+name: dpo
+model_path: models/Qwen3.5-4B
+model_class: auto
+sft_adapter: runs/20261202_1229_sft/adapter
+engine: trl
+seed: 42
+max_length: 3072
+val_ratio: 0.03
+data:
+  dialogues: data/dialogues.jsonl
+  exclude_ids: null
+  dpo: data/dpo_v6.jsonl
+  same_as_sft: false
+  mode: filtered
+  judge_min: 3.5
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  target_modules: language_linear
+train:
+  epochs: 1
+  beta: 0.1
+  learning_rate: 5.0e-06
+  lr_scheduler: cosine
+  warmup_ratio: 0.1
+  per_device_batch_size: 2
+  grad_accum: 8
+  optimizer: adamw_torch_fused
+  bf16: true
+  gradient_checkpointing: true
+  logging_steps: 10
+  eval_steps: 50
+  save_steps: 200
+why: '📄 파이프라인 PDF ⑦: SFT 모델에서 시작, β 0.1, lr 5e-6, 약 3,000~5,000쌍. epoch 1·유효 배치 16
+  은 B 레포 값. SFT 어댑터를 병합한 뒤 새 LoRA 를 붙이므로 기준(reference) 모델 = 새 LoRA 를 끈 모델 = SFT 모델.
+  주의: lr 5e-6 은 LoRA 에서는 작을 수 있다. rewards/margins 가 오르지 않으면 5e-5 로 올려 다시 돌리고 이유를 적는다.
+  v5 쌍은 B 실행에서 정확도 1.0 이 바로 나왔다(너무 쉬움). v6 는 rewards/accuracies 가 천천히 올라야 정상.
+
+  '

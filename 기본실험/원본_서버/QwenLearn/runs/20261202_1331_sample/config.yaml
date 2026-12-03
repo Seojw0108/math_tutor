@@ -1,0 +1,8 @@
+args:
+  config: configs/sft.yaml
+  sft: runs/20261202_1229_sft/adapter
+  dpo: runs/20261202_1306_dpo/adapter
+  n: 40
+  models: base,sft,sft_dpo
+  max_new_tokens: 160
+model_path: models/Qwen3.5-4B

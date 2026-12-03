@@ -1,0 +1,4 @@
+{"t": 3.9, "teacher": "reference", "correction_rate": 1.0}
+{"t": 4.4, "teacher": "answer_only", "correction_rate": 0.0}
+{"t": 5.1, "teacher": "reask_only", "correction_rate": 0.0}
+{"t": 5.5, "teacher": "tell_fix_once", "correction_rate": 0.8704}

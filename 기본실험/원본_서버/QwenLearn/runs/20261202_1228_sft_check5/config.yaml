@@ -1,0 +1,33 @@
+name: sft_check5
+model_path: models/Qwen3.5-4B
+model_class: auto
+seed: 42
+max_length: 3072
+val_ratio: 0.03
+data:
+  dialogues: data/dialogues.jsonl
+  exclude_ids: null
+  mode: filtered
+  judge_min: 3.5
+  fraction: 1.0
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  target_modules: language_linear
+qlora: false
+train:
+  epochs: 2
+  learning_rate: 0.0002
+  lr_scheduler: cosine
+  warmup_ratio: 0.03
+  per_device_batch_size: 2
+  grad_accum: 8
+  weight_decay: 0.0
+  optimizer: adamw_torch_fused
+  bf16: true
+  gradient_checkpointing: true
+  logging_steps: 10
+  eval_steps: 50
+  save_steps: 200
+why: 5스텝 오류 점검, 모델은 미리 받은 로컬 폴더

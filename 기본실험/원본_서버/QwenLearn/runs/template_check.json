@@ -1,0 +1,26 @@
+{
+  "model": "Qwen/Qwen3.5-4B",
+  "checks": {
+    "A 특수 토큰": {
+      "ok": true,
+      "detail": "{'<|im_start|>': [248045], '<|im_end|>': [248046], '<think>': [248068], '</think>': [248069]}"
+    },
+    "B 생성 머리(생각 끔) 일치": {
+      "ok": true,
+      "detail": "20/20"
+    },
+    "C 첫 장면 공식 템플릿 = 우리 렌더링": {
+      "ok": true,
+      "detail": "20/20"
+    },
+    "D 손실 = 선생님 말 + <|im_end|>": {
+      "ok": true,
+      "detail": "20/20"
+    },
+    "E 조각별 토큰화 = 통째 토큰화": {
+      "ok": true,
+      "detail": "20/20"
+    }
+  },
+  "all_ok": true
+}

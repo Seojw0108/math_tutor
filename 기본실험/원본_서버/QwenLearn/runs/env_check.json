@@ -1,0 +1,31 @@
+{
+  "python": "3.11.12",
+  "host": "sw004",
+  "torch": "2.7.0+cu128",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+  "vram_gb": 102.0,
+  "transformers": "5.17.0",
+  "peft": "0.21.0",
+  "trl": "1.14.0",
+  "datasets": "5.0.1",
+  "accelerate": "1.15.0",
+  "cuda": true,
+  "bf16": true,
+  "gpu_count": 1,
+  "knows_qwen3_5": true,
+  "knows_qwen3_5_text": true,
+  "causal_lm_class_for_qwen3_5": "Qwen3_5ForCausalLM",
+  "has_fla": false,
+  "has_causal_conv1d": false,
+  "model_architectures": [
+    "Qwen3_5ForConditionalGeneration"
+  ],
+  "model_type": "qwen3_5",
+  "has_vision_config": true,
+  "disk_free_gb": 958.0,
+  "problems": [],
+  "warnings": [
+    "flash-linear-attention / causal-conv1d 가 없다: 학습이 느릴 수 있다 (선택 설치)"
+  ],
+  "verdict": "⚠️ 돌아는 감"
+}

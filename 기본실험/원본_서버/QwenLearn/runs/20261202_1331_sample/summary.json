@@ -1,0 +1,23 @@
+{
+  "stage": "sample",
+  "n": 40,
+  "models": [
+    "base",
+    "sft",
+    "sft_dpo"
+  ],
+  "peak_gpu_mem_gb": 8.7,
+  "elapsed_sec": 210.1,
+  "env": {
+    "python": "3.11.12",
+    "host": "sw004",
+    "torch": "2.7.0+cu128",
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+    "vram_gb": 102.0,
+    "transformers": "5.17.0",
+    "peft": "0.21.0",
+    "trl": "1.14.0",
+    "datasets": "5.0.1",
+    "accelerate": "1.15.0"
+  }
+}

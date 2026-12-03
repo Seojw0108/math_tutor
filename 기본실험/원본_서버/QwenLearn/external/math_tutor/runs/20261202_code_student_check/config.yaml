@@ -1,0 +1,15 @@
+dialogues: data/dialogues.jsonl
+misconceptions: data/misconceptions.jsonl
+student_module: tutor_data.student:CodeStudent
+n_settings: 378
+why: 코드 학생이 평가 잣대로 쓸 만한지
+_env:
+  host: sw004
+  torch: 2.7.0+cu128
+  gpu: NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition
+  gpu_count: 1
+  vram_gb: 95.0
+  bf16: true
+  cuda: '12.8'
+_git: 75c1e54
+_started: '2026-12-02T12:30:51'
