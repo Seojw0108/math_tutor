@@ -13,6 +13,9 @@
 - **최종(2026-12-03~04): Qwen3.5-4B + LoRA r64 SFT, 교정 성공률 Base+프롬프트 3.2% → 74.1%.**
   모든 숫자와 인용 대화는 [`QwenLearn_종합보고서.md`](QwenLearn_종합보고서.md)에 있다.
   모델: [KKJJHH/math-tutor-qwen3.5-4b-r64-sft](https://huggingface.co/KKJJHH/math-tutor-qwen3.5-4b-r64-sft).
+  **학습 코드는 두 벌이다.** Qwen3-4B 실험(2026-12-01)은 이 레포 `scripts/train_sft.py`·`train_dpo.py`,
+  최종 모델(Qwen3.5-4B 1·2차)은 이 레포 방식(렌더링·마스킹·초기 설정)을 Qwen3.5용으로 다시 짠 [`QwenLearn/`](QwenLearn/README.md)
+  (`qwenlearn/`, `scripts/00~05_*.py`, 실행은 `exp1.sh`·`exp2.sh`). 평가는 둘 다 이 레포 `scripts/run_eval.py`.
   발표 데모(두 선생님 교실): [`발표자료/demo/`](발표자료/demo/README.md).
 
 ## 폴더
@@ -40,7 +43,11 @@ QwenLearn_종합보고서.md      최종 보고서: 1차(Qwen3.5-4B r16) + 2차(
 QwenLearn 채점 노트.html     8개 모델 채점 결과를 한 장으로 본 웹페이지 (브라우저로 열기)
 기본실험/                    1차 실험(2026-12-02, Qwen3.5-4B r16): 진행 기록·요약표·데모 test 문제 9개,
   원본_서버/                 서버에서 받아 온 원본 기록(평가 대화·학습 로그). 어댑터 폴더는 git 제외
-QwenLearn/                   2차 실험(2026-12-03): 설정·실행 스크립트(exp2.sh)·로그, r64·2B 평가 대화
+QwenLearn/                   최종 모델 학습 코드(Qwen3.5-4B, 윤수님 작성, 2026-12-04 카톡 zip 그대로)와 2차 실험 기록
+  qwenlearn/, scripts/       학습 코드: 00 환경 점검 → 01 데이터 → 02 템플릿 검사 → 03 SFT → 04 DPO → 05 답 비교
+  exp1.sh, exp2.sh           1차(r16)·2차(r64, 2B) 실행 스크립트. 평가는 external/math_tutor(이 레포)로 돌림
+  PLAN.md, 작업지시_CLAUDE.md   계획과 서버 작업 지시서. 데이터는 레포 JUDGE.zip, data/exclude_ids.txt만 포함
+  configs/, logs/, runs/     설정, 2차 실험 로그, r64·2B 평가 대화
 실험2_리포트/                2차 실험 결과 보고서와 추가 분석 스크립트(트리거 숫자·선생님 계산 오류 등)
 발표자료/demo/               발표 데모: 원본 vs r64 SFT 수업 재생 웹페이지(index.html)와 GPU 직접 입력 서버
 ```

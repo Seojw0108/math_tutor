@@ -1,5 +1,8 @@
 models/
 data/
+!QwenLearn/data/
+QwenLearn/data/*
+!QwenLearn/data/exclude_ids.txt
 runs/*/ckpt/
 runs/*/adapter/
 .cache/

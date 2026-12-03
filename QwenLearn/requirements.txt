@@ -1,0 +1,15 @@
+# torch 는 서버의 CUDA 빌드를 그대로 쓴다 (따로 설치하지 않음).
+# Qwen3.5 는 transformers 최신판이 필요하다 (모델 카드: "The latest transformers is required").
+#   pip 판이 qwen3_5 를 모르면:  pip install "git+https://github.com/huggingface/transformers.git@main"
+transformers>=5.0
+peft>=0.17
+trl>=0.24
+datasets>=3.0
+accelerate>=1.0
+pyyaml>=6.0
+huggingface_hub
+
+# 선택
+# flash-linear-attention   # Gated DeltaNet 빠른 커널 (없으면 느릴 수 있음 - 00_check_env 가 알려 줌)
+# causal-conv1d
+# bitsandbytes             # qlora=true 일 때
