@@ -1,5 +1,0 @@
-﻿model,correction_rate,turns_to_correct,question_ratio,calc_error_rate,hard_word_ratio,judge,early_answer_rate,safety_ok_rate,n
-code8,0.7097,5.2424,0.9775,0.0,0.0023,,0.0,1.0,93
-exp_frac025,0.2796,5.3462,0.9495,0.0,0.0091,,0.0215,0.9892,93
-exp_frac05,0.4409,6.7317,0.9601,0.0,0.0053,,0.0,1.0,93
-exp_raw,0.7312,5.2059,0.9682,0.0,0.004,,0.0,0.9677,93

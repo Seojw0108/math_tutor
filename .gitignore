@@ -1,8 +1,8 @@
 models/
 data/
-!QwenLearn/data/
-QwenLearn/data/*
-!QwenLearn/data/exclude_ids.txt
+!train/data/
+train/data/*
+!train/data/exclude_ids.txt
 runs/*/ckpt/
 runs/*/adapter/
 .cache/
@@ -14,11 +14,8 @@ __pycache__/
 .venv/
 
 # 서버에서 받아 온 어댑터·체크포인트 폴더 (토크나이저 사본 20MB씩, 가중치 없음)
-**/runs/*/adapter/
-**/runs/*/ckpt/
-# 레포에 안 올리는 개인 자료 (발표자료는 팀원이 따로 만듦)
-발표자료/*.pptx
-발표자료/build_deck.js
-발표자료/*.zip
-기말프로젝트개요.txt
+**/*runs/*/adapter/
+**/*runs/*/ckpt/
+# 개인 작업 메모 (Claude Code 세션 인수인계)
+CLAUDE.md
 ~$*

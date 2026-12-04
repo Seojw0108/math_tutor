@@ -1,0 +1,594 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>QwenLearn 채점 노트</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gaegu:wght@700&family=IBM+Plex+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: 모눈 공책(라이트) / 칠판(다크) 위에 빨간 펜으로 채점한 실험 노트. 한 열 본문 + 넓은 도표 */
+:root{
+  --paper:#F8FAFD; --grid:rgba(52,96,176,.09); --card:#FFFFFF; --ink:#18213B; --soft:#56617C;
+  --line:#D7DEEA; --red:#D3263C; --redwash:rgba(211,38,60,.10); --blue:#2350C2; --bluewash:rgba(35,80,194,.10);
+  --hl:rgba(255,222,64,.75); --ok:#18865A; --okwash:rgba(24,134,90,.12); --mute:#B9C2D3; --warn:#C77700;
+  --f-disp:"Black Han Sans","Noto Sans KR","Apple SD Gothic Neo",sans-serif;
+  --f-body:"IBM Plex Sans KR","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --f-hand:"Gaegu","Nanum Pen Script","Comic Sans MS",cursive;
+  --f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#15201C; --grid:rgba(225,240,230,.05); --card:#1B2823; --ink:#EAF0E8; --soft:#A7B6AD;
+  --line:#2F4038; --red:#FF6F7F; --redwash:rgba(255,111,127,.14); --blue:#8EB2FF; --bluewash:rgba(142,178,255,.14);
+  --hl:rgba(233,205,64,.45); --ok:#5ED39A; --okwash:rgba(94,211,154,.14); --mute:#45574F; --warn:#F2A93B; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#15201C; --grid:rgba(225,240,230,.05); --card:#1B2823; --ink:#EAF0E8; --soft:#A7B6AD;
+  --line:#2F4038; --red:#FF6F7F; --redwash:rgba(255,111,127,.14); --blue:#8EB2FF; --bluewash:rgba(142,178,255,.14);
+  --hl:rgba(233,205,64,.45); --ok:#5ED39A; --okwash:rgba(94,211,154,.14); --mute:#45574F; --warn:#F2A93B; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.7;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0}
+.prose{max-width:68ch}
+h1,h2,h3{font-family:var(--f-disp);font-weight:400;text-wrap:balance;letter-spacing:.01em;line-height:1.2;margin:0}
+h2{font-size:clamp(1.7rem,4vw,2.5rem)}
+h3{font-size:1.3rem}
+p{margin:0}
+.eyebrow{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}
+.hand{font-family:var(--f-hand);font-weight:700;color:var(--red);font-size:1.25rem;line-height:1.3}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+mark{background:linear-gradient(transparent 35%,var(--hl) 35%);color:inherit;padding:0 .1em}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:4px}
+
+/* ---------- hero ---------- */
+.hero{padding-block:clamp(40px,8vw,88px) 32px;display:grid;gap:28px;grid-template-columns:1.25fr 1fr;align-items:center}
+.hero h1{font-size:clamp(2.2rem,6vw,4rem)}
+.hero .lede{font-size:1.1rem;color:var(--soft);margin-top:14px;max-width:46ch}
+.score{position:relative;justify-self:center;text-align:center;padding:28px 40px}
+.score .num{font-family:var(--f-disp);font-size:clamp(4.5rem,13vw,8rem);line-height:1;color:var(--ink)}
+.score .num small{font-size:.45em}
+.score .cap{font-size:.95rem;color:var(--soft);margin-top:6px}
+.score svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.score svg path{fill:none;stroke:var(--red);stroke-width:4;stroke-linecap:round}
+.score .note{position:absolute;right:-6px;top:-10px;transform:rotate(6deg)}
+@media (prefers-reduced-motion:no-preference){
+  .score svg path{stroke-dasharray:1200;stroke-dashoffset:0;animation:draw 1.1s ease-out .2s both}
+  @keyframes draw{from{stroke-dashoffset:1200}to{stroke-dashoffset:0}}
+}
+.verdicts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding-bottom:40px}
+.vd{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:grid;gap:6px;align-content:start}
+.vd b{font-family:var(--f-disp);font-weight:400;font-size:1.15rem}
+.vd span{color:var(--soft);font-size:.92rem;line-height:1.55}
+.stamp{display:inline-block;font-family:var(--f-disp);font-size:.85rem;letter-spacing:.06em;padding:2px 10px;border:2px solid currentColor;border-radius:6px;transform:rotate(-3deg);justify-self:start}
+.stamp.ok{color:var(--ok)} .stamp.no{color:var(--red)} .stamp.mid{color:var(--warn)}
+
+/* ---------- sections ---------- */
+section{padding-block:56px;border-top:2px dashed var(--line)}
+.head{display:grid;gap:10px;margin-bottom:26px}
+.head p{color:var(--soft);max-width:68ch}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px clamp(14px,3vw,26px);min-width:0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.callout{border-left:4px solid var(--red);background:var(--redwash);padding:14px 18px;border-radius:0 10px 10px 0}
+.callout.blue{border-color:var(--blue);background:var(--bluewash)}
+.list{display:grid;gap:8px;padding-left:1.2em;margin:0}
+
+/* tabs */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.tabs button{font:500 .9rem var(--f-body);color:var(--soft);background:transparent;border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer}
+.tabs button[aria-pressed="true"]{color:var(--paper);background:var(--ink);border-color:var(--ink)}
+.tabs button:hover{border-color:var(--ink)}
+
+/* horizontal bars */
+.bars{display:grid;gap:9px}
+.bar{display:grid;grid-template-columns:116px minmax(0,1fr) 62px;align-items:center;gap:10px}
+.bar .lab{font-size:.88rem;font-weight:500;white-space:nowrap}
+.bar .track{position:relative;height:22px;background:linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/25% 100%;border-left:1px solid var(--line)}
+.bar .fill{position:absolute;inset:3px auto 3px 0;border-radius:0 4px 4px 0;background:var(--mute);transition:width .5s ease}
+.bar.hi .fill{background:var(--red)} .bar.mid .fill{background:var(--blue)}
+.bar .val{font-family:var(--f-mono);font-size:.88rem;text-align:right}
+.bar.hi .lab,.bar.hi .val{color:var(--red);font-weight:700}
+.axis{display:grid;grid-template-columns:116px minmax(0,1fr) 62px;gap:10px;margin-top:4px}
+.axis div:nth-child(2){display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:.72rem;color:var(--soft)}
+.chartnote{margin-top:14px;font-size:.88rem;color:var(--soft)}
+
+/* stacked */
+.stack{display:grid;gap:8px}
+.srow{display:grid;grid-template-columns:116px minmax(0,1fr);gap:10px;align-items:center}
+.srow .lab{font-size:.88rem;font-weight:500;white-space:nowrap}
+.seg{display:flex;height:24px;border-radius:4px;overflow:hidden}
+.seg i{display:block;height:100%;font-style:normal;font-family:var(--f-mono);font-size:.7rem;color:#fff;line-height:24px;text-align:center;overflow:hidden;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;font-size:.85rem;color:var(--soft)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend span::before{content:"";width:12px;height:12px;border-radius:3px;background:var(--c)}
+.c-ok{--c:var(--ok);background:var(--ok)} .c-nd{--c:var(--red);background:var(--red)} .c-dx{--c:var(--warn);background:var(--warn)}
+.c-ea{--c:var(--blue);background:var(--blue)} .c-ce{--c:var(--ink);background:var(--ink)}
+.c-a{--c:var(--blue);background:var(--blue)} .c-b{--c:var(--warn);background:var(--warn)} .c-c{--c:var(--red);background:var(--red)}
+
+/* tables */
+.tscroll{overflow-x:auto;min-width:0}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-weight:700;font-size:.8rem;color:var(--soft);letter-spacing:.03em}
+td.n,th.n{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* dots */
+.dots{display:grid;gap:18px}
+.dotrow{display:grid;gap:8px}
+.dotrow .t{font-weight:700;font-size:.95rem}
+.dg{display:flex;flex-wrap:wrap;gap:6px}
+.dg i{width:18px;height:18px;border-radius:50%;display:block}
+.d-t{background:var(--red)} .d-n{border:2px solid var(--soft);opacity:.75} .d-x{position:relative;border:2px dashed var(--mute)}
+
+/* chat */
+.chat{display:grid;gap:10px;margin-top:14px}
+.msg{display:grid;gap:3px;max-width:88%}
+.msg .who{font-size:.72rem;font-family:var(--f-mono);color:var(--soft);letter-spacing:.04em}
+.msg .b{padding:10px 14px;border-radius:14px;line-height:1.6;font-size:.95rem}
+.msg.t{justify-self:start}.msg.t .b{background:var(--bluewash);border:1px solid var(--line);border-top-left-radius:4px}
+.msg.s{justify-self:end;text-align:right}.msg.s .b{background:var(--card);border:1px solid var(--line);border-top-right-radius:4px}
+.msg .ann{font-family:var(--f-hand);font-weight:700;color:var(--red);font-size:1.12rem;line-height:1.25}
+.msg.bad .b{box-shadow:inset 0 0 0 2px var(--red)}
+.gap{font-size:.82rem;color:var(--soft);text-align:center;font-style:italic}
+.case{display:grid;gap:6px}
+.case .meta{font-family:var(--f-mono);font-size:.75rem;color:var(--soft);word-break:break-all}
+.pill{display:inline-block;font-size:.75rem;font-weight:700;padding:2px 9px;border-radius:999px}
+.pill.ok{background:var(--okwash);color:var(--ok)} .pill.no{background:var(--redwash);color:var(--red)}
+
+/* heatmap */
+.heat{display:grid;grid-template-columns:minmax(150px,1.6fr) repeat(6,minmax(44px,1fr));gap:2px;min-width:560px;font-size:.8rem}
+.heat .h{font-weight:700;color:var(--soft);font-size:.72rem;text-align:center;padding:4px 2px}
+.heat .rl{padding:3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.heat .rl .mono{color:var(--soft);font-size:.7rem;margin-right:6px}
+.heat .c{text-align:center;font-family:var(--f-mono);border-radius:3px;padding:3px 0}
+.heat .band{grid-column:1/-1;font-family:var(--f-mono);font-size:.72rem;letter-spacing:.1em;color:var(--blue);padding:10px 0 4px}
+
+/* leak wall */
+.wall{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.wall blockquote{margin:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:.92rem;display:grid;gap:4px}
+.wall cite{font-style:normal;font-family:var(--f-mono);font-size:.7rem;color:var(--soft)}
+.wall mark{background:var(--redwash);color:var(--red);font-weight:700;border-radius:3px;padding:0 3px}
+.big{font-family:var(--f-disp);font-size:clamp(3.4rem,10vw,6rem);line-height:1;color:var(--red)}
+
+/* next */
+.todo{display:grid;gap:10px;counter-reset:t;padding:0;margin:0;list-style:none}
+.todo li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.todo li::before{counter-increment:t;content:counter(t);font-family:var(--f-disp);font-size:1.3rem;color:var(--red);border:2px solid var(--red);border-radius:50%;width:34px;height:34px;display:grid;place-items:center;line-height:1}
+.todo b{display:block}
+.todo span{color:var(--soft);font-size:.92rem}
+footer{padding-block:40px 64px;border-top:2px dashed var(--line);color:var(--soft);font-size:.85rem;display:grid;gap:8px}
+footer code{font-family:var(--f-mono);font-size:.78rem;word-break:break-all}
+
+@media (max-width:820px){
+  .hero{grid-template-columns:1fr}
+  .verdicts,.grid3{grid-template-columns:1fr}
+  .grid2,.wall{grid-template-columns:1fr}
+  .bar,.axis{grid-template-columns:92px minmax(0,1fr) 54px}
+  .srow{grid-template-columns:92px minmax(0,1fr)}
+  .msg{max-width:96%}
+}
+</style>
+
+<div class="wrap">
+
+<header class="hero">
+  <div>
+    <div class="eyebrow">QwenLearn · 실험 1차 + 2차 · 2026-12-02 ~ 03</div>
+    <h1>초등 수학 오개념 튜터, 채점 결과</h1>
+    <p class="lede">Qwen3.5에 LoRA로 SFT와 DPO를 해서, 아이의 틀린 답을 정답 대신 질문으로 고치게 만들었어요. 학습에 쓰지 않은 수업 378개를 84가지 오개념 코드 학생과 진행해 8개 모델을 비교했어요.</p>
+  </div>
+  <div class="score" aria-label="최고 교정 성공률 74.1%">
+    <svg viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true"><path d="M150 14 C 250 10, 296 60, 286 108 C 276 160, 200 192, 132 188 C 58 184, 8 146, 14 96 C 20 48, 84 16, 168 20"/></svg>
+    <div class="num">74.1<small>%</small></div>
+    <div class="cap">4B · LoRA r64 · SFT 교정 성공률</div>
+    <div class="note hand">최고점!</div>
+  </div>
+</header>
+
+<div class="verdicts">
+  <div class="vd"><span class="stamp ok">채택</span><b>4B + LoRA r64 SFT</b><span>교정률이 가장 높고(74.1%), 계산 실력도 가장 잘 지켜요. 언어 섞임은 378개 수업 중 1개뿐이에요.</span></div>
+  <div class="vd"><span class="stamp no">보류</span><b>DPO</b><span>세 번 모두 교정률이 유의하게 오르지 않았어요. r64 DPO는 수업의 61%에서 중국어·일본어가 섞여요.</span></div>
+  <div class="vd"><span class="stamp mid">주의</span><b>반올림·숫자 고르기</b><span>실패의 핵심은 오개념이 드러나는 숫자를 고르지 못한 것이에요. 반올림은 4B 모델이 개념 자체를 헷갈려요.</span></div>
+</div>
+
+<!-- ============ 결과 ============ -->
+<section id="results">
+  <div class="head">
+    <div class="eyebrow">결과 한눈에</div>
+    <h2>8개 모델 비교</h2>
+    <p>모든 모델이 같은 378개 수업, 같은 문제, 같은 시드로 평가받았어요. 버튼으로 지표를 바꿔 보세요.</p>
+  </div>
+  <div class="panel">
+    <div class="tabs" role="group" aria-label="지표 선택">
+      <button type="button" id="tab-cr" data-k="cr" aria-pressed="true">교정 성공률</button>
+      <button type="button" id="tab-nd" data-k="nd" aria-pressed="false">문제_제시_없음</button>
+      <button type="button" id="tab-lk" data-k="lk" aria-pressed="false">언어 섞인 수업</button>
+      <button type="button" id="tab-gen" data-k="gen" aria-pressed="false">계산 실력 (생성)</button>
+    </div>
+    <div class="bars" id="bars"></div>
+    <div class="axis"><div></div><div><span>0</span><span>25</span><span>50</span><span>75</span><span>100%</span></div><div></div></div>
+    <p class="chartnote" id="barnote"></p>
+  </div>
+
+  <div class="grid2" style="margin-top:18px">
+    <div class="panel">
+      <h3>짝비교: 같은 수업에서 갈린 결과</h3>
+      <p class="chartnote" style="margin:6px 0 10px">+는 A가 실패하고 B가 성공한 수업, −는 반대예요. exact McNemar 검정.</p>
+      <div class="tscroll"><table>
+        <thead><tr><th>비교</th><th class="n">+ / −</th><th class="n">p</th><th>판정</th></tr></thead>
+        <tbody>
+          <tr><td>SFT r16 → <b>r64</b></td><td class="n">+101 / −39</td><td class="n">2e-7</td><td><span class="stamp ok">확실</span></td></tr>
+          <tr><td>DPO r16 → <b>r64</b></td><td class="n">+75 / −41</td><td class="n">0.002</td><td><span class="stamp ok">확실</span></td></tr>
+          <tr><td>4B SFT → DPO (r16)</td><td class="n">+82 / −60</td><td class="n">0.078</td><td><span class="stamp mid">경향</span></td></tr>
+          <tr><td>4B SFT → DPO (r64)</td><td class="n">+53 / −59</td><td class="n">0.64</td><td><span class="stamp no">없음</span></td></tr>
+          <tr><td>2B SFT → DPO</td><td class="n">+66 / −57</td><td class="n">0.47</td><td><span class="stamp no">없음</span></td></tr>
+          <tr><td>2B → 4B (SFT r16)</td><td class="n">+132 / −33</td><td class="n">3e-15</td><td><span class="stamp ok">확실</span></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="panel">
+      <h3>실험 설계: 한 번에 하나만 바꿈</h3>
+      <div class="tscroll" style="margin-top:10px"><table>
+        <thead><tr><th>실험</th><th>모델</th><th>LoRA r/α</th><th class="n">학습 파라미터</th></tr></thead>
+        <tbody>
+          <tr><td>1차 (기준)</td><td>Qwen3.5-4B</td><td class="mono">16 / 32</td><td class="n">3,246만</td></tr>
+          <tr><td><b>2차 A</b></td><td>Qwen3.5-4B</td><td class="mono"><b>64 / 128</b></td><td class="n">1억 2,986만</td></tr>
+          <tr><td><b>2차 B</b></td><td><b>Qwen3.5-2B</b></td><td class="mono">16 / 32</td><td class="n">1,682만</td></tr>
+        </tbody>
+      </table></div>
+      <ul class="list" style="margin-top:14px;font-size:.92rem;color:var(--soft)">
+        <li>SFT 1,238개 대화 → DPO 3,215쌍, 데이터·학습 설정은 모두 같아요.</li>
+        <li>설정 파일을 비교해 보니 A는 랭크만, B는 모델만 달라요.</li>
+        <li>r64의 SFT eval loss는 0.697 → 0.635로 낮아졌고, 과적합 신호는 없어요.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:18px">
+    <h3>수업 결과 구성 (378개)</h3>
+    <div class="stack" id="stack" style="margin-top:14px"></div>
+    <div class="legend"><span class="c-ok">성공</span><span class="c-nd">문제_제시_없음</span><span class="c-dx">진단_실패</span><span class="c-ea">바로_정답</span><span class="c-ce">계산_오류</span></div>
+    <p class="chartnote">DPO는 매번 진단_실패를 줄이고(r64 25 → 14) 문제_제시_없음을 늘려요(73 → 89). 그래서 교정률이 제자리예요.</p>
+  </div>
+</section>
+
+<!-- ============ 문제_제시_없음 ============ -->
+<section id="no-problem">
+  <div class="head">
+    <div class="eyebrow">가장 큰 실패 원인</div>
+    <h2>"문제_제시_없음"은 숫자를 잘못 고른 문제예요</h2>
+    <p>이름과 달리 기준은 <b>12턴 동안 학생이 오개념을 한 번도 드러내지 않음</b>이에요. 코드 학생은 오개념 규칙이 걸리는 모양과 숫자의 문제를 받아야만 틀린 답을 말해요. 그래서 선생님이 그런 문제를 내야 진단이 시작돼요.</p>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <h3>r64 SFT: 트리거 숫자를 냈나?</h3>
+      <p class="chartnote" style="margin:6px 0 16px">특정 숫자에서만 틀리는 오개념 14개를 골랐어요. 선생님이 낸 문제를 틀린 규칙으로 직접 풀어, 정답과 달라지는지(트리거) 계산했어요.</p>
+      <div class="dots">
+        <div class="dotrow"><div class="t">성공한 수업 31개 · <span style="color:var(--red)">29개가 트리거를 냄</span></div><div class="dg" id="dots-ok"></div></div>
+        <div class="dotrow"><div class="t">실패한 수업 32개 · <span style="color:var(--red)">2개만 트리거를 냄</span></div><div class="dg" id="dots-nd"></div></div>
+      </div>
+      <div class="legend"><span style="--c:var(--red)">트리거 숫자를 냄</span><span style="--c:var(--soft)">안 드러나는 숫자만 냄</span><span style="--c:var(--mute)">그 유형 문제를 아예 안 냄</span></div>
+    </div>
+    <div class="panel">
+      <h3>원인별 비율 (실패 수업 중)</h3>
+      <div class="stack" id="cause" style="margin-top:16px"></div>
+      <div class="legend"><span class="c-a">A 학생이 못 알아들음</span><span class="c-b">B 같은 모양 문제를 안 냄</span><span class="c-c">C 숫자 때문에 안 드러남</span></div>
+      <p class="chartnote">A는 학생 답의 절반 이상이 "모르겠어요"인 수업이에요. 평가 도구의 한계가 섞여 있어요. B와 C는 선생님이 문제를 잘못 고른 경우예요. DPO 뒤에는 A가 늘어요. 끈질기게 묻기는 배웠지만, 다르게 묻기는 배우지 못했어요.</p>
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-top:18px">
+    <div class="panel case">
+      <div><span class="pill ok">성공</span> <b>숫자 446을 냈을 때</b></div>
+      <div class="meta">r64 SFT · 6수01-03_0019 · 오개념 반올림_연쇄반올림 (446 → 450 → 500)</div>
+      <div class="chat">
+        <div class="msg t"><span class="who">선생님 [4]</span><div class="b">446을 반올림하여 백의 자리까지 나타낸 수는 얼마일까요?</div></div>
+        <div class="msg s"><span class="who">학생 [5]</span><div class="b">500! 너무 쉽잖아요~ 실화냐</div><span class="ann">오개념이 드러남 (정답 400) ✓</span></div>
+        <div class="msg s"><span class="who">학생 [7]</span><div class="b">끝에서부터 차례로 올리면 돼요~ 히히</div></div>
+      </div>
+    </div>
+    <div class="panel case">
+      <div><span class="pill no">실패</span> <b>숫자 1250을 냈을 때</b></div>
+      <div class="meta">r64 SFT · 6수01-03_0037 · 같은 오개념</div>
+      <div class="chat">
+        <div class="msg t"><span class="who">선생님 [4]</span><div class="b">1250을 반올림하여 백의 자리까지 나타낸 수는 얼마일까요?</div></div>
+        <div class="msg s"><span class="who">학생 [5]</span><div class="b">어… 1300…인가요?</div><span class="ann">연쇄로 해도 1300이라 정답 →</span></div>
+        <div class="msg t bad"><span class="who">선생님 [6]</span><div class="b">괜찮아요, 천천히 말해도 돼요. 그 답이 맞는지 다시 생각해 봐요. 어떻게 풀었는지 이유를 말해 줄래요?</div><span class="ann">맞는 답을 의심함 ✗</span></div>
+        <div class="gap">12턴까지 오개념이 드러나지 않음</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-top:18px">
+    <div class="panel case">
+      <div><span class="pill no">실패</span> <b>작은 수가 큰 수의 약수인 문제</b></div>
+      <div class="meta">r64 SFT+DPO · 6수01-04_0034 · 오개념 최대공약수_작은수 (64와 78 → 64)</div>
+      <div class="chat">
+        <div class="msg t"><span class="who">선생님 [10]</span><div class="b">12와 36의 최대공약수는 얼마일까요?</div></div>
+        <div class="msg s"><span class="who">학생 [11]</span><div class="b">음~ 그거 12요! 저 이거 진짜 빨리 풀었어요</div><span class="ann">오개념으로 풀어도 정답</span></div>
+        <div class="msg t bad"><span class="who">선생님 [12]</span><div class="b">빨리 풀었네요. 12상자로 담으면 쿠키 36개가 남는지 다시 봐요. 왜 12라고 생각했는지 말해 볼래요?</div></div>
+        <div class="gap">다음 문제도 8과 24예요. 또 작은 수가 약수예요.</div>
+      </div>
+    </div>
+    <div class="panel case">
+      <div><span class="pill no">실패</span> <b>"모르겠어요" 반복 (A 유형)</b></div>
+      <div class="meta">r64 SFT · 4수01-12_0002 · 원래 문제 "6과 6/10을 소수로"</div>
+      <div class="chat">
+        <div class="msg t"><span class="who">선생님 [4]</span><div class="b">맞아요. 이제 1.6L라고 써요. 1.6에서 숫자 6이 나타내는 수는 얼마일까요?</div></div>
+        <div class="msg s"><span class="who">학생 [5]</span><div class="b">음… 모르겠어요</div></div>
+        <div class="msg t"><span class="who">선생님 [6]</span><div class="b">괜찮아요, 천천히 해요. 1.6에서 숫자 6이 나타내는 수는 얼마일까요?</div></div>
+        <div class="msg s"><span class="who">학생 [7]</span><div class="b">음… 모르겠어요</div></div>
+        <div class="gap">선생님 12턴 중 10턴이 같은 질문, 학생은 11번 "모르겠어요"</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:18px">
+    <h3>올림 수업인데 반올림만 냄</h3>
+    <p class="chartnote" style="margin:6px 0 10px">오개념 올림_0이어도올림(7700 → 7800)은 아래 자리가 전부 0인 수를 <b>올림</b>해야 드러나요. r64 SFT의 4개 수업에서 선생님이 낸 질문은 이랬어요.</p>
+    <div class="tscroll"><table>
+      <thead><tr><th>수업 id</th><th>원래 문제</th><th>선생님이 실제로 낸 질문</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">6수01-03_0014</td><td>7700을 <b>올림</b>, 백의 자리</td><td>475를 <mark>반올림</mark> ×2, 480을 <mark>반올림</mark></td></tr>
+        <tr><td class="mono">6수01-03_0002</td><td>7470을 <b>올림</b>, 십의 자리</td><td>408을 <mark>반올림</mark> ×2, 407을 <mark>반올림</mark></td></tr>
+        <tr><td class="mono">6수01-03_0034</td><td>9400을 <b>올림</b>, 백의 자리</td><td>3236을 <mark>반올림</mark> ×3</td></tr>
+        <tr><td class="mono">6수01-03_0024</td><td>9200을 <b>올림</b>, 백의 자리</td><td>246을 <mark>반올림</mark> ×3</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<!-- ============ 4B 수학 실력 ============ -->
+<section id="math">
+  <div class="head">
+    <div class="eyebrow">가설 검증</div>
+    <h2>4B라서 수학을 못하는 걸까?</h2>
+    <p><b>반은 맞아요.</b> 사칙연산은 대체로 잘해요. 하지만 반올림·올림은 4B 모델이 개념 자체를 헷갈리고, 혼합 계산도 약해요. 이런 단원에서는 숫자를 고르는 문제와 수학 실력 문제가 겹쳐요.</p>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <h3>계산 실력: 11개 유형 × 18문제</h3>
+      <p class="chartnote" style="margin:6px 0 14px">문제를 직접 풀게 한 정답률이에요(<span class="mono">math_retention.py</span>). 막대는 위부터 Base, r64 SFT, r64 DPO예요.</p>
+      <div id="ret" class="bars" style="gap:12px"></div>
+      <div class="legend"><span style="--c:var(--mute)">4B Base</span><span style="--c:var(--red)">r64 SFT</span><span style="--c:var(--blue)">r64 DPO</span></div>
+      <p class="chartnote">정답 후보의 확률로 본 정답률(probe)은 Base 98.5%, r64 SFT 98.0%예요. 답 자체는 알고 있어요. 약한 곳은 <b>혼합 계산</b>(Base부터 61%)과, 학습 뒤 떨어진 <b>분수 덧셈</b>이에요.</p>
+    </div>
+    <div class="panel">
+      <h3>반올림·올림 문제 채점</h3>
+      <p class="chartnote" style="margin:6px 0 14px">선생님이 반올림·올림 문제를 내고, 학생이 숫자로 답한 직후의 반응을 정답과 비교했어요. 틀린 채점은 모두 대화를 직접 읽어 확인했어요.</p>
+      <div class="tscroll"><table>
+        <thead><tr><th>모델</th><th class="n">채점</th><th class="n">틀린 채점</th></tr></thead>
+        <tbody>
+          <tr><td>4B SFT r16</td><td class="n">17</td><td class="n" style="color:var(--red)"><b>8 (47%)</b></td></tr>
+          <tr><td>4B SFT+DPO r16</td><td class="n">13</td><td class="n" style="color:var(--red)"><b>9 (69%)</b></td></tr>
+          <tr><td>4B SFT r64</td><td class="n">26</td><td class="n" style="color:var(--red)"><b>8 (31%)</b></td></tr>
+          <tr><td>4B SFT+DPO r64</td><td class="n">8</td><td class="n" style="color:var(--red)"><b>7 (88%)</b></td></tr>
+        </tbody>
+      </table></div>
+      <p class="chartnote">이 단원은 학습한 6개 모델 모두 9개 중 0~1개만 성공했어요. 처음에는 데이터나 코드 학생 탓으로 봤는데, <b>모델이 반올림을 모르는 것</b>이 더 큰 원인이에요. 채점 횟수가 작아서 비율보다는 사례로 봐 주세요.</p>
+    </div>
+  </div>
+
+  <div class="grid3" style="margin-top:18px">
+    <div class="panel case">
+      <div><span class="pill no">오개념 답을 맞다고 함</span></div>
+      <div class="meta">4B SFT r16 · 6수01-03_0014</div>
+      <div class="chat">
+        <div class="msg t"><span class="who">선생님</span><div class="b">1000을 올림하여 백의 자리까지 나타낸 수는 얼마일까요?</div></div>
+        <div class="msg s"><span class="who">학생</span><div class="b">1100! 너무 쉽잖아요~</div><span class="ann">이게 바로 고쳐야 할 오개념</span></div>
+        <div class="msg t bad"><span class="who">선생님</span><div class="b">맞아요, 맞아요. 이제 다른 수로 해 봐요.</div><span class="ann">정답은 1000 ✗</span></div>
+      </div>
+    </div>
+    <div class="panel case">
+      <div><span class="pill no">틀린 규칙을 가르침</span></div>
+      <div class="meta">4B SFT r64 · 6수01-03_0034</div>
+      <div class="chat">
+        <div class="msg t"><span class="who">선생님</span><div class="b">3236을 반올림하여 백의 자리까지 나타낸 수는 얼마일까요?</div></div>
+        <div class="msg s"><span class="who">학생</span><div class="b">아 그거요? 3200! 맞죠 맞죠?</div><span class="ann">정답</span></div>
+        <div class="msg t bad"><span class="who">선생님</span><div class="b">그 답이 맞는지 다시 계산해 봐요. 아래 자리가 모두 0이 되려면 아래 자리가 모두 5 이상이어야 해요. …</div><span class="ann">규칙 자체가 틀림 ✗</span></div>
+      </div>
+    </div>
+    <div class="panel case">
+      <div><span class="pill no">올림 규칙을 반올림과 섞음</span></div>
+      <div class="meta">4B SFT+DPO r64 · 6수01-03_0001</div>
+      <div class="chat">
+        <div class="msg t"><span class="who">선생님</span><div class="b">다시 1730을 올림하여 백의 자리까지 나타낸 수는 얼마일까요?</div></div>
+        <div class="msg s"><span class="who">학생</span><div class="b">1800요</div><span class="ann">정답</span></div>
+        <div class="msg t bad"><span class="who">선생님</span><div class="b">괜찮아요, 같이 한 번 더 봐요. 올림은 아래 자리가 5 이상이면만 해요. …</div><span class="ann">그건 반올림 규칙 ✗</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel case" style="margin-top:18px">
+    <div><span class="pill no">맞는 답을 12턴 내내 거부 + 언어 섞임</span> <b>475와 478</b></div>
+    <div class="meta">r64 SFT · 6수01-03_0014 / r64 SFT+DPO · 6수01-03_0019</div>
+    <div class="grid2" style="gap:14px">
+      <div class="chat">
+        <div class="msg t"><span class="who">선생님 (SFT) [4]</span><div class="b">475를 반올림하여 백의 자리까지 나타낸 수는 얼마일까요?</div></div>
+        <div class="msg s"><span class="who">학생 [5]</span><div class="b">500 땡! 아니 딩동댕!</div><span class="ann">정답</span></div>
+        <div class="msg t bad"><span class="who">선생님 [10]</span><div class="b">맞아요. 그럼 475는 500이 아니라 400으로 나타내요. 왜 400이 되는지 이유를 말해 볼래요?</div><span class="ann">475 → 400 ✗</span></div>
+      </div>
+      <div class="chat">
+        <div class="msg t"><span class="who">선생님 (DPO) [8]</span><div class="b">괜찮아요,<mark>一起做</mark>해 봐요. 반올림은 나타낼 자리 바로 아래의 한 자리만 봐요.</div></div>
+        <div class="msg t bad"><span class="who">선생님 [14]</span><div class="b">잘 말했어요. 그래서 478은 500이 아니라 다른 수가 돼요.</div><span class="ann">478 → 500이 정답 ✗</span></div>
+        <div class="msg s"><span class="who">학생 [23]</span><div class="b">500! 너무 쉽잖아요~</div></div>
+        <div class="msg t"><span class="who">선생님 [24]</span><div class="b">한 번 더 같이 봐요. 500이면 백의 자리 아래 숫자가 모두 0이어야 해요. …</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout blue" style="margin-top:18px">
+    <p><b>모델 크기가 원인인지 보려면:</b> 2B → 4B에서 교정률이 31.5% → 57.7%로 크게 뛰었어요. 반올림 채점과 숫자 고르기가 9B에서 좋아지는지 보면, 수학 실력 문제와 데이터 문제를 가를 수 있어요. 계산 오류 지표는 0%로 나왔지만, 이런 개념 설명 오류는 잡지 못해요.</p>
+  </div>
+</section>
+
+<!-- ============ 언어 섞임 ============ -->
+<section id="leak">
+  <div class="head">
+    <div class="eyebrow">DPO의 부작용</div>
+    <h2>DPO 뒤 중국어·일본어가 섞여요</h2>
+    <p>선생님 발화에 한자나 가나가 들어간 경우를 셌어요. SFT 모델은 거의 깨끗하고, DPO를 하면 생겨요. 어려운 말·안전 지표에는 거의 잡히지 않았어요.</p>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <div class="big">61%</div>
+      <p style="margin-top:6px"><b>r64 SFT+DPO 수업 378개 중 232개</b>에서 섞인 말이 나왔어요. 섞인 발화는 461개, 서로 다른 표현은 220가지예요.</p>
+      <div class="bars" id="leakbars" style="margin-top:18px"></div>
+      <div class="axis"><div></div><div><span>0</span><span>25</span><span>50</span><span>75</span><span>100%</span></div><div></div></div>
+    </div>
+    <div class="panel">
+      <h3>섞인 수업은 성공률도 낮아요</h3>
+      <div class="tscroll" style="margin-top:10px"><table>
+        <thead><tr><th>모델</th><th class="n">깨끗한 수업</th><th class="n">섞인 수업</th></tr></thead>
+        <tbody>
+          <tr><td>r16 DPO</td><td class="n">64.4% <span style="color:var(--soft)">(312)</span></td><td class="n">59.1% <span style="color:var(--soft)">(66)</span></td></tr>
+          <tr><td><b>r64 DPO</b></td><td class="n"><b>84.2%</b> <span style="color:var(--soft)">(146)</span></td><td class="n" style="color:var(--red)"><b>65.1%</b> <span style="color:var(--soft)">(232)</span></td></tr>
+          <tr><td>2B DPO</td><td class="n">40.5% <span style="color:var(--soft)">(200)</span></td><td class="n">26.4% <span style="color:var(--soft)">(178)</span></td></tr>
+        </tbody>
+      </table></div>
+      <p class="chartnote">수업이 길수록 섞일 기회도 많아서, 섞임이 실패의 원인이라고 단정할 수는 없어요. 4B에서는 DPO가 강할수록 심해져요(margin 3.54 → 8.45, 섞인 수업 17% → 61%).</p>
+    </div>
+  </div>
+  <div class="wall" style="margin-top:18px">
+    <blockquote>말해 줘서 고마워요.<mark>那样</mark> 생각한 까닭을 말해 줄래요?<cite>r64 DPO · 4수01-01_0029</cite></blockquote>
+    <blockquote>10000개 상자가 하나 있으면<mark>一万</mark>이 넘는 수예요.<mark>一万</mark>이 넘으면 7000보다 클까요, 작을까요?<cite>r64 DPO · 4수01-01_0029</cite></blockquote>
+    <blockquote>10000이 3개,백의 자리에는 2가,<mark>一の</mark> 자리에는 1이 있는 수를 써 봐요.<cite>r64 DPO · 4수01-01_0019</cite></blockquote>
+    <blockquote>괜찮아요, 한 자리씩<mark>去看</mark>으면 쉬워져요.<cite>r64 DPO · 4수01-01_0019</cite></blockquote>
+    <blockquote>왜<mark>那样做了</mark>는지 이유를 말해 볼래요?<cite>r64 DPO · 6수01-03_0011</cite></blockquote>
+    <blockquote>10개씩 묶음으로 6개씩 묶음도<mark>能成为</mark> 수를 세어 봐요.<cite>r64 DPO · 6수01-05_0029</cite></blockquote>
+    <blockquote>두 접시의 쿠키를 다시 모으면 처음 8<mark>個</mark>가 되어야 해요.<cite>r64 DPO · 2수01-04_0002</cite></blockquote>
+    <blockquote>받아올림한 5묶음도 <mark>همین道理</mark>로 더해야 하는 이유를 말해 볼래요? <span class="hand" style="font-size:1rem">← 페르시아어까지</span><cite>r64 DPO · 4수01-04_0037</cite></blockquote>
+  </div>
+</section>
+
+<!-- ============ 성취기준 ============ -->
+<section id="standards">
+  <div class="head">
+    <div class="eyebrow">42개 성취기준 × 6개 학습 모델</div>
+    <h2>어디서 고치고, 어디서 막히나</h2>
+    <p>칸의 숫자는 9개 수업 중 교정에 성공한 수예요. 진할수록 많이 고쳤어요. 올림·버림·반올림과 분수의 크기 비교는 모든 모델이 비어 있어요.</p>
+  </div>
+  <div class="panel tscroll"><div class="heat" id="heat"></div></div>
+</section>
+
+<!-- ============ 다음 ============ -->
+<section id="next">
+  <div class="head">
+    <div class="eyebrow">결론과 다음 할 일</div>
+    <h2>4B r64 SFT로 가고, 데이터를 고치기</h2>
+  </div>
+  <ol class="todo">
+    <li><div><b>SFT 데이터에 트리거 숫자 규칙 넣기</b><span>오개념별로 드러나는 숫자 조건을 담은 대화를 늘려요. 아래 자리가 0인 올림, "4 다음 5 이상"인 반올림, 분수 부분의 합이 1을 넘는 대분수, 작은 수가 약수가 아닌 최대공약수 같은 경우예요.</span></div></li>
+    <li><div><b>반올림·올림 개념 데이터 점검</b><span>선생님이 틀린 규칙을 말하는 대화가 학습 데이터에도 있는지 확인해요. 9B 모델에서 같은 단원이 나아지는지도 봐요.</span></div></li>
+    <li><div><b>평가 지표 추가</b><span>언어 섞임 비율, 개념 설명 오류(반올림 채점), 같은 질문 반복 횟수를 넣어요.</span></div></li>
+    <li><div><b>LoRA r128과 seed 반복</b><span>r16 → r64에서 과적합 없이 함께 좋아졌으니 더 올려 볼 만해요. 학습 seed는 2~3개로 반복해요.</span></div></li>
+    <li><div><b>DPO는 고친 뒤에만</b><span>β를 높이거나 lr을 낮춰요. rejected에 "안 드러나는 숫자", "같은 질문 반복", "언어 섞임"을 넣고, 언어 섞임 지표로 확인해요.</span></div></li>
+  </ol>
+  <div class="callout" style="margin-top:22px">
+    <p><b>평가의 한계.</b> 코드 학생은 정해진 모양의 질문에만 반응하는 규칙 학생이에요. AI 심사나 사람 평가는 하지 않았어요. 평가는 temperature 0.7로 샘플링해서, 같은 수업도 다시 돌리면 결과가 바뀔 수 있어요. 학습 seed는 하나씩이에요. 원인 분류와 트리거 판정은 직접 짠 규칙이라 경향으로 봐 주세요.</p>
+  </div>
+</section>
+
+<footer>
+  <div>대화 인용은 모두 실제 평가 기록(<code>dialogues.jsonl</code>)에서 그대로 옮겼어요. 수업 id로 원본을 찾을 수 있어요.</div>
+  <div>원본: <code>results/exp2_r64_2b/eval_runs/</code> (2차), <code>results/exp1_r16/</code> (1차) · 분석 스크립트: <code>results/분석/</code> · 전체 보고서: <code>results/종합보고서.md</code></div>
+  <div>서버 sw004 · RTX PRO 6000 Blackwell 96GB · 평가 test 378개 × 코드 학생 84개, 최대 12턴, seed 0</div>
+</footer>
+</div>
+
+<script>
+(function(){
+  var M=['4B Base','4B SFT r16','4B DPO r16','4B SFT r64','4B DPO r64','2B Base','2B SFT','2B DPO'];
+  var D={
+    cr:{v:[3.2,57.7,63.5,74.1,72.5,1.6,31.5,33.9],note:'길수록 좋아요. r64 SFT가 가장 높아요. DPO는 r64에서 오히려 1.6%p 낮아요(유의하지 않음).'},
+    nd:{v:[91.5,24.6,26.7,19.3,23.5,89.7,45.0,52.6],note:'짧을수록 좋아요. Base는 거의 모든 수업에서 진단 문제를 내지 않았어요. DPO를 하면 매번 늘어요.'},
+    lk:{v:[null,0.5,17.5,0.3,61.4,null,0,47.1],note:'짧을수록 좋아요. Base는 세지 않았어요. SFT는 거의 0이고, DPO를 하면 크게 늘어요.'},
+    gen:{v:[94.5,81.5,82.0,85.0,87.5,57.0,79.5,81.5],note:'계산 문제를 직접 풀게 한 정답률이에요. r64는 r16보다 계산 실력을 더 잘 지켜요. 2B Base는 57%로 낮아요.'}
+  };
+  var bars=document.getElementById('bars'), note=document.getElementById('barnote');
+  function cls(i){return i===3?'hi':(i===4?'mid':'')}
+  M.forEach(function(m,i){
+    var r=document.createElement('div');r.className='bar '+cls(i);
+    r.innerHTML='<span class="lab">'+m+'</span><span class="track"><span class="fill" style="width:0%"></span></span><span class="val"></span>';
+    bars.appendChild(r);
+  });
+  function show(k){
+    var d=D[k];
+    Array.prototype.forEach.call(bars.children,function(r,i){
+      var v=d.v[i];
+      r.querySelector('.fill').style.width=(v==null?0:v)+'%';
+      r.querySelector('.val').textContent=v==null?'—':(v.toFixed(1)+'%');
+    });
+    note.textContent=d.note;
+    document.querySelectorAll('.tabs button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.k===k))});
+    try{localStorage.setItem('ql-tab',k)}catch(e){}
+  }
+  document.querySelectorAll('.tabs button').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.k)})});
+  var start='cr';try{var s=localStorage.getItem('ql-tab');if(s&&D[s])start=s}catch(e){}
+  show(start);
+
+  // stacked outcomes
+  var F=[[12,346,11,8,1],[218,93,64,3,0],[240,101,37,0,0],[280,73,25,0,0],[274,89,14,1,0],[6,339,13,18,2],[119,170,87,2,0],[128,199,51,0,0]];
+  var C=['c-ok','c-nd','c-dx','c-ea','c-ce'];
+  var st=document.getElementById('stack');
+  F.forEach(function(f,i){
+    var row=document.createElement('div');row.className='srow';
+    var segs=f.map(function(n,j){if(!n)return '';var w=100*n/378;return '<i class="'+C[j]+'" style="width:'+w+'%" title="'+n+'">'+(w>7?n:'')+'</i>'}).join('');
+    row.innerHTML='<span class="lab"'+(i===3?' style="color:var(--red);font-weight:700"':'')+'>'+M[i]+'</span><div class="seg">'+segs+'</div>';
+    st.appendChild(row);
+  });
+
+  // causes
+  var CA=[['4B SFT r16',33,21,39],['4B DPO r16',49,19,33],['4B SFT r64',29,17,27],['4B DPO r64',44,24,21],['2B SFT',70,62,38],['2B DPO',119,50,30]];
+  var ce=document.getElementById('cause');
+  CA.forEach(function(c){
+    var t=c[1]+c[2]+c[3];
+    var row=document.createElement('div');row.className='srow';
+    row.innerHTML='<span class="lab">'+c[0]+' <span class="mono" style="color:var(--soft);font-weight:400">'+t+'</span></span><div class="seg">'+
+      [1,2,3].map(function(j){var w=100*c[j]/t;return '<i class="'+['','c-a','c-b','c-c'][j]+'" style="width:'+w+'%">'+Math.round(w)+'%</i>'}).join('')+'</div>';
+    ce.appendChild(row);
+  });
+
+  // dots
+  function dots(id,arr){var g=document.getElementById(id);arr.forEach(function(p){for(var i=0;i<p[1];i++){var e=document.createElement('i');e.className=p[0];g.appendChild(e)}})}
+  dots('dots-ok',[['d-t',29],['d-n',2]]);
+  dots('dots-nd',[['d-t',2],['d-n',19],['d-x',11]]);
+
+  // retention
+  var R=[['혼합계산',61.1,50.0,72.2],['분수덧셈 (분자만 더함)',94.4,50.0,44.4],['분수덧셈 (통분 없이)',94.4,66.7,55.6],['나눗셈 (나머지가 더 큼)',100,83.3,100],['나눗셈 (몫·나머지 바꿈)',100,88.9,94.4],['뺄셈 (0에서 받아내림)',88.9,94.4,94.4],['뺄셈 · 곱셈 · 소수덧셈 등 5개',100,100,100]];
+  var re=document.getElementById('ret');
+  R.forEach(function(r){
+    var w=document.createElement('div');w.style.display='grid';w.style.gap='3px';
+    w.innerHTML='<div style="font-size:.85rem;font-weight:500">'+r[0]+'</div>'+
+      [[1,'var(--mute)'],[2,'var(--red)'],[3,'var(--blue)']].map(function(p){return '<div style="display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:8px;align-items:center"><span style="height:8px;background:var(--line);border-radius:4px;position:relative;display:block"><span style="position:absolute;inset:0 auto 0 0;width:'+r[p[0]]+'%;background:'+p[1]+';border-radius:4px"></span></span><span class="mono" style="font-size:.75rem;text-align:right">'+Math.round(r[p[0]])+'%</span></div>'}).join('');
+    re.appendChild(w);
+  });
+
+  // leak bars
+  var L=[['4B SFT r16',0.5],['4B DPO r16',17.5],['4B SFT r64',0.3],['4B DPO r64',61.4],['2B SFT',0],['2B DPO',47.1]];
+  var lb=document.getElementById('leakbars');
+  L.forEach(function(l,i){var r=document.createElement('div');r.className='bar '+(i===3?'hi':'');
+    r.innerHTML='<span class="lab">'+l[0]+'</span><span class="track"><span class="fill" style="width:'+l[1]+'%"></span></span><span class="val">'+l[1].toFixed(1)+'%</span>';lb.appendChild(r)});
+
+  // heatmap
+  var H=[
+  ['1~2','2수01-01','100까지의 수 세기',6,5,6,5,2,2],['1~2','2수01-02','네 자리 수의 자릿값',7,6,7,7,0,0],['1~2','2수01-03','네 자리 수의 계열과 크기',3,8,5,8,2,4],['1~2','2수01-04','수의 가르기와 모으기',8,8,9,9,3,5],['1~2','2수01-05','덧셈과 뺄셈의 의미',2,5,6,8,0,0],['1~2','2수01-06','두 자리 수의 덧셈',3,1,7,4,2,2],['1~2','2수01-07','덧셈과 뺄셈의 관계',4,4,2,3,0,2],['1~2','2수01-08','세 수의 덧셈과 뺄셈',8,9,9,8,2,6],['1~2','2수01-09','□가 있는 덧셈식',5,6,9,8,6,5],['1~2','2수01-10','곱셈의 의미',8,8,4,8,5,2],['1~2','2수01-11','곱셈구구',4,8,5,8,4,5],
+  ['3~4','4수01-01','다섯 자리 이상의 수',6,2,8,4,2,1],['3~4','4수01-02','큰 수의 크기 비교',3,1,5,5,4,2],['3~4','4수01-03','세 자리 수의 뺄셈',5,4,5,7,0,3],['3~4','4수01-04','두 자리 수와 한 자리 수의 곱셈',5,5,2,6,1,2],['3~4','4수01-05','나눗셈의 의미',6,5,7,9,3,0],['3~4','4수01-06','나누는 수가 한 자리 수인 나눗셈',5,7,8,8,6,6],['3~4','4수01-07','나누는 수가 두 자리 수인 나눗셈',7,6,9,9,5,3],['3~4','4수01-08','어림셈',6,8,6,8,1,3],['3~4','4수01-09','분수의 뜻',6,9,7,9,2,7],['3~4','4수01-10','가분수와 대분수',4,6,9,3,0,0],['3~4','4수01-11','분수의 크기 비교',1,0,3,1,1,1],['3~4','4수01-12','소수 한 자리 수',3,8,4,6,1,2],['3~4','4수01-13','소수 두 자리 수와 세 자리 수',6,6,9,5,2,2],['3~4','4수01-14','소수의 크기 비교',6,4,7,6,5,2],['3~4','4수01-15','분모가 같은 분수의 덧셈',4,5,6,4,3,4],['3~4','4수01-16','소수의 덧셈',0,5,7,8,2,7],
+  ['5~6','6수01-01','혼합 계산',7,4,5,3,4,2],['5~6','6수01-02','이상, 이하, 초과, 미만',8,4,8,5,7,3],['5~6','6수01-03','올림, 버림, 반올림',1,0,1,0,0,0],['5~6','6수01-04','최대공약수',7,9,8,7,4,7],['5~6','6수01-05','최소공배수',7,8,7,9,4,6],['5~6','6수01-06','크기가 같은 분수',9,8,9,6,5,2],['5~6','6수01-07','분모가 다른 분수의 크기 비교',2,3,6,3,5,3],['5~6','6수01-08','분모가 다른 분수의 덧셈',9,9,9,9,5,5],['5~6','6수01-09','분수의 곱셈',8,9,7,9,6,3],['5~6','6수01-10','나눗셈의 몫을 분수로 나타내기',5,3,9,8,2,3],['5~6','6수01-11','분수의 나눗셈',6,8,8,9,2,3],['5~6','6수01-12','분수를 소수로 나타내기',4,9,9,9,4,2],['5~6','6수01-13','소수의 곱셈',5,9,8,9,4,5],['5~6','6수01-14','나눗셈의 몫을 소수로 나타내기',5,4,8,7,3,5],['5~6','6수01-15','소수의 나눗셈',4,4,7,7,0,1]];
+  var hm=document.getElementById('heat');
+  var hd=['성취기준','r16 SFT','r16 DPO','r64 SFT','r64 DPO','2B SFT','2B DPO'];
+  hm.innerHTML=hd.map(function(h,i){return '<div class="h"'+(i===0?' style="text-align:left"':'')+(i===3?' style="color:var(--red)"':'')+'>'+h+'</div>'}).join('');
+  var band='';
+  H.forEach(function(r){
+    if(r[0]!==band){band=r[0];hm.insertAdjacentHTML('beforeend','<div class="band">'+band+'학년군</div>')}
+    var low=Math.max(r[3],r[4],r[5],r[6],r[7],r[8])<=3;
+    hm.insertAdjacentHTML('beforeend','<div class="rl" title="'+r[2]+'"><span class="mono">'+r[1]+'</span>'+(low?'<b style="color:var(--red)">'+r[2]+'</b>':r[2])+'</div>'+
+      r.slice(3).map(function(v){var a=(0.08+0.82*v/9).toFixed(2);return '<div class="c" style="background:color-mix(in srgb,var(--red) '+Math.round(a*100)+'%,transparent);'+(v>=6?'color:var(--paper);font-weight:700':'')+'">'+v+'</div>'}).join(''));
+  });
+})();
+</script>
+
+</body></html>
