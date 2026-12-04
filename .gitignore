@@ -1,5 +1,6 @@
 models/
-data/
+data/*
+!data/misconceptions.jsonl
 !train/data/
 train/data/*
 !train/data/exclude_ids.txt

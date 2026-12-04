@@ -2,8 +2,8 @@
 
 > **이 레포에서 (2026-12-04 정리):** 최종 모델 학습 코드다. 윤수님(A)이 만든 묶음을 코드 수정 없이 넣었다.
 > - 명령은 **이 `train/` 폴더 안에서** 실행한다. 실험 스크립트 `exp1.sh`·`exp2.sh`는 서버 경로(`/workspace/QwenLearn`) 기준이다.
-> - 데이터는 git에 없다: `data/dialogues.jsonl`은 레포 맨 위 `JUDGE.zip`의 `dialogues_v5_judged.jsonl`, `data/dpo_v6.jsonl`은 A의
->   `데이터 생성_수와 연산_v6.zip`에서 받는다. `data/exclude_ids.txt`만 들어 있다.
+> - 데이터는 레포 맨 위 `QwenLearn_학습데이터.zip`에 있다. `1_전체생성대화_1890.jsonl` → `data/dialogues.jsonl`,
+>   `3_DPO학습쌍_3215.jsonl` → `data/dpo_v6.jsonl` 로 풀어 넣는다(`2_SFT학습대화_1238.jsonl`은 확인용). `data/exclude_ids.txt`는 들어 있다.
 > - 아래 "서버에서 Claude 로 돌리기"가 말하는 작업 지시서(`CLAUDE.md`)는 정리하며 뺐다(커밋 `5bd419d`에 `작업지시_CLAUDE.md`로 있음).
 > - 평가는 레포 맨 위 `scripts/run_eval.py`(코드 학생 84개), 결과 기록은 `results/exp1_r16/`·`results/exp2_r64_2b/`.
 

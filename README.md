@@ -31,8 +31,8 @@
 math_tutor/
 ├── README.md
 ├── requirements.txt                  평가 코드 패키지 (학습은 train/requirements.txt)
-├── JUDGE.zip                         대화 1,890개 + AI 심사 점수 (학습·평가에 쓴 데이터)
-├── 데이터 생성_수와 연산.zip          A의 전달 묶음: 대화·DPO 규칙 쌍·오개념 84개·생성 보고서
+├── QwenLearn_학습데이터.zip           학습·평가 데이터 (아래 "데이터")
+├── data/misconceptions.jsonl         오개념 84개 정의 (코드 학생이 읽음)
 ├── 매쓰 튜터 with SLM.pdf             중간발표 자료
 │
 ├── train/                            ── 학습 (최종 모델) ──
@@ -87,15 +87,24 @@ math_tutor/
     ├── configs/                      sft.yaml, dpo.yaml
     └── runs/                         12/01 실험 기록 (옛 코드 학생 8개 오개념)
 ```
-`data/`, `models/`, `runs/`(새 실행 결과)는 git에 올리지 않습니다.
+`data/`(`misconceptions.jsonl` 빼고), `models/`, `runs/`(새 실행 결과)는 git에 올리지 않습니다.
 
 ## 실행
 
 학습은 [`train/README.md`](train/README.md)를 따른다(`train/` 폴더 안에서 실행). 평가는 레포 맨 위에서 한다.
 
-### 데이터 받기
-`JUDGE.zip`의 `dialogues_v5_judged.jsonl` → `data/dialogues.jsonl`, `데이터 생성_수와 연산.zip`의 `data/misconceptions.jsonl` →
-`data/misconceptions.jsonl` (코드 학생이 이 파일을 읽는다). 새 데이터가 오면 먼저 검사한다:
+### 데이터
+`QwenLearn_학습데이터.zip` 하나에 최종 실험에 쓴 데이터가 모두 들어 있다.
+
+| 파일 | 개수 | 내용 | 학습 코드(`train/`)에 넣을 이름 |
+|---|---|---|---|
+| `1_전체생성대화_1890.jsonl` | 1,890 (train 1,512 / test 378) | 생성한 수업 대화 전체 + 필터·AI 심사 점수(`filters`) | `train/data/dialogues.jsonl` |
+| `2_SFT학습대화_1238.jsonl` | 1,238 | 위에서 train & 필터 통과 & 심사 3.5 이상만 고른 것 (학습 1,201 + 검증 37) | (확인용, 학습 코드가 1번에서 같은 규칙으로 고름) |
+| `3_DPO학습쌍_3215.jsonl` | 3,215 | DPO 선호쌍 v6 (학습 3,119 + 검증 96) | `train/data/dpo_v6.jsonl` |
+
+- 평가는 1번 파일의 test 378개를 쓴다(`data/dialogues.jsonl`로 두면 `run_eval.py`가 읽는다).
+- 2번은 1번에서 규칙으로 고른 결과와 id가 정확히 같고, 3번의 rejected 종류별 개수는 r64 DPO 학습 로그와 같다.
+- 새 데이터가 오면 먼저 검사한다:
 ```bash
 python scripts/inspect_data.py --inp data/dialogues.jsonl --target_per_standard 30   # 형식·필터·누수·다양성 -> <파일>.check.md
 ```
