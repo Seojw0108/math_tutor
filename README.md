@@ -1,4 +1,4 @@
-# LLM-Math_Tutor
+# SLM-Math_Tutor
 
 **초등 수학 오개념을 질문으로 고쳐 주는 소형 언어 모델(SLM) 선생님.**
 
